@@ -1,0 +1,3 @@
+-- Webshop database initialisation
+-- Runs once, the first time the database container is created.
+-- Schema is managed by Spring Data JPA for now, so nothing is required here yet.

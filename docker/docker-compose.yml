@@ -1,0 +1,16 @@
+services:
+  webshop-db:
+    image: postgres:16-alpine
+    container_name: webshop-db
+    environment:
+      POSTGRES_DB: webshop
+      POSTGRES_USER: webshop_user
+      POSTGRES_PASSWORD: webshop_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - webshop-data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+volumes:
+  webshop-data:

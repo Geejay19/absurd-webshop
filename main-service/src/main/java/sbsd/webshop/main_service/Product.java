@@ -1,17 +1,26 @@
 package sbsd.webshop.main_service;
 
-public class Product {
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 
+@Entity 
+public class Product {
+    @Id 
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
     private double price;
     private String category;
     private boolean inStock;
 
+     
     public Product() {
     }
 
     public Product(String name, double price, String category, boolean inStock) {
+        
         this.name = name;
         this.price = price;
         this.category = category;
