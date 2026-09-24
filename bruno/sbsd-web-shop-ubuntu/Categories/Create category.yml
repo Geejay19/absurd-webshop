@@ -10,9 +10,9 @@ http:
     type: json
     data: |-
       {
-      "name": "Mythical Goods",
-      "description": "Products sourced from questionable mythical creatures",
-      "active": true
+        "name": "Discontinued Experiments",
+        "description": "Products removed from ordinary sale because the results were too unpredictable.",
+        "active": false
       }
   auth: inherit
 
