@@ -10,9 +10,9 @@ http:
     type: json
     data: |-
       {
-        "name": "Super duper hat",
+        "name": "Magic water",
         "price": 58.55,
-        "category": "Cloth",
+        "category": "drink",
         "inStock": true
       }
   auth: inherit
