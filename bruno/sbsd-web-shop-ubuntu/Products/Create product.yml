@@ -10,9 +10,9 @@ http:
     type: json
     data: |-
       {
-        "name": "Canned unicorn meat",
-        "price": 49.99,
-        "category": "mythical",
+        "name": "Super duper hat",
+        "price": 58.55,
+        "category": "Cloth",
         "inStock": true
       }
   auth: inherit
