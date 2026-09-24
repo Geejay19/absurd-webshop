@@ -1,4 +1,4 @@
-package sbsd.webshop.main_service;
+package sbsd.webshop.main_service.product;
 
 import java.net.URI;
 import java.util.ArrayList;
