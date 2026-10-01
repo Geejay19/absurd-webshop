@@ -10,10 +10,12 @@ http:
     type: json
     data: |-
       {
-        "name": "Magic water",
-        "price": 58.55,
-        "category": "drink",
-        "inStock": true
+        "name": " ",
+        "sku": "TEST-BLANK-NAME",
+        "description": "Invalid product test.",
+        "category": "Testing",
+        "price": 10.00,
+        "stock": 1
       }
   auth: inherit
 

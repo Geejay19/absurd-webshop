@@ -1,0 +1,27 @@
+info:
+  name: Reject blank product name
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/products"
+  body:
+    type: json
+    data: |-
+      {
+        "name": " ",
+        "sku": "TEST-BLANK-NAME",
+        "description": "Invalid product test.",
+        "category": "Testing",
+        "price": 10.00,
+        "stock": 1
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,30 +1,39 @@
 package sbsd.webshop.main_service.product;
 
+import java.math.BigDecimal;
+
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
-@Entity 
+@Entity
 public class Product {
-    @Id 
+
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false, length = 120)
     private String name;
-    private double price;
+
+    @Column(nullable = false, unique = true, length = 40)
+    private String sku;
+
+    @Column(length = 2000)
+    private String description;
+
+    @Column(nullable = false, length = 60)
     private String category;
-    private boolean inStock;
 
-     
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal price;
+
+    @Column(nullable = false)
+    private int stock;
+
     public Product() {
-    }
-
-    public Product(String name, double price, String category, boolean inStock) {
-        
-        this.name = name;
-        this.price = price;
-        this.category = category;
-        this.inStock = inStock;
     }
 
     public Long getId() {
@@ -43,12 +52,20 @@ public class Product {
         this.name = name;
     }
 
-    public double getPrice() {
-        return price;
+    public String getSku() {
+        return sku;
     }
 
-    public void setPrice(double price) {
-        this.price = price;
+    public void setSku(String sku) {
+        this.sku = sku;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 
     public String getCategory() {
@@ -59,11 +76,19 @@ public class Product {
         this.category = category;
     }
 
-    public boolean isInStock() {
-        return inStock;
+    public BigDecimal getPrice() {
+        return price;
     }
 
-    public void setInStock(boolean inStock) {
-        this.inStock = inStock;
+    public void setPrice(BigDecimal price) {
+        this.price = price;
+    }
+
+    public int getStock() {
+        return stock;
+    }
+
+    public void setStock(int stock) {
+        this.stock = stock;
     }
 }
