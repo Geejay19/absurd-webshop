@@ -8,9 +8,15 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import jakarta.validation.Valid;
+import sbsd.webshop.main_service.category.dto.CategoryResponse;
+import sbsd.webshop.main_service.category.dto.CreateCategoryRequest;
+import sbsd.webshop.main_service.category.dto.UpdateCategoryRequest;
 
 @RestController
 @RequestMapping("/categories")
@@ -23,40 +29,58 @@ public class CategoryController {
     }
 
     @GetMapping
-    public List<Category> findAll() {
-        return service.findAll();
+    public List<CategoryResponse> getAll() {
+        return service.findAll()
+                .stream()
+                .map(CategoryMapper::toResponse)
+                .toList();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Category> findById(@PathVariable Long id) {
-        return service.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public CategoryResponse getById(
+            @PathVariable Long id
+    ) {
+        Category category = service.findById(id);
+        return CategoryMapper.toResponse(category);
     }
 
     @PostMapping
-    public ResponseEntity<Category> create(
-            @RequestBody Category category
+    public ResponseEntity<CategoryResponse> create(
+            @Valid @RequestBody CreateCategoryRequest request
     ) {
-        category.setId(null);
+        Category savedCategory = service.create(request);
 
-        Category savedCategory = service.create(category);
+        CategoryResponse response =
+                CategoryMapper.toResponse(savedCategory);
+
         URI location = URI.create(
                 "/categories/" + savedCategory.getId()
         );
 
         return ResponseEntity
                 .created(location)
-                .body(savedCategory);
+                .body(response);
+    }
+
+    @PutMapping("/{id}")
+    public CategoryResponse update(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateCategoryRequest request
+    ) {
+        Category updatedCategory =
+                service.update(id, request);
+
+        return CategoryMapper.toResponse(updatedCategory);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        if (service.findById(id).isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<Void> delete(
+            @PathVariable Long id
+    ) {
+        service.delete(id);
 
-        service.deleteById(id);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity
+                .noContent()
+                .build();
     }
 }

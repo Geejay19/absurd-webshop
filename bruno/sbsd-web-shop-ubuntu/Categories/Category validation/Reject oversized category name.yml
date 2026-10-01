@@ -1,0 +1,24 @@
+info:
+  name: Reject oversized category name
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/categories"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "This category name is intentionally longer than the allowed maximum of eighty characters for validation testing",
+        "description": "Invalid category test.",
+        "active": true
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

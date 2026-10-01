@@ -1,9 +1,11 @@
 package sbsd.webshop.main_service.category;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+
+import sbsd.webshop.main_service.category.dto.CreateCategoryRequest;
+import sbsd.webshop.main_service.category.dto.UpdateCategoryRequest;
 
 @Service
 public class CategoryService {
@@ -18,15 +20,35 @@ public class CategoryService {
         return repository.findAll();
     }
 
-    public Optional<Category> findById(Long id) {
-        return repository.findById(id);
+    public Category findById(Long id) {
+        return repository.findById(id)
+                .orElseThrow();
     }
 
-    public Category create(Category category) {
+    public Category create(
+            CreateCategoryRequest request
+    ) {
+        Category category =
+                CategoryMapper.toEntity(request);
+
         return repository.save(category);
     }
 
-    public void deleteById(Long id) {
+    public Category update(
+            Long id,
+            UpdateCategoryRequest request
+    ) {
+        Category category = repository.findById(id)
+                .orElseThrow();
+
+        category.setName(request.name());
+        category.setDescription(request.description());
+        category.setActive(request.active());
+
+        return repository.save(category);
+    }
+
+    public void delete(Long id) {
         repository.deleteById(id);
     }
 }
