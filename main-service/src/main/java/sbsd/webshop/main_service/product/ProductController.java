@@ -3,17 +3,11 @@ package sbsd.webshop.main_service.product;
 import java.net.URI;
 import java.util.List;
 
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
 import jakarta.validation.Valid;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
 import sbsd.webshop.main_service.product.dto.CreateProductRequest;
 import sbsd.webshop.main_service.product.dto.ProductResponse;
 import sbsd.webshop.main_service.product.dto.UpdateProductRequest;
@@ -29,48 +23,41 @@ public class ProductController {
     }
 
     @GetMapping
-    public List<ProductResponse> getAll() {
-        return service.findAll()
-                .stream()
-                .map(ProductMapper::toResponse)
-                .toList();
+    public List<ProductResponse> findAll() {
+        return service.findAll();
     }
 
     @GetMapping("/{id}")
-    public ProductResponse getById(@PathVariable Long id) {
-        Product product = service.findById(id);
-        return ProductMapper.toResponse(product);
+    public ProductResponse findById(@PathVariable Long id) {
+        return service.findById(id);
     }
 
     @PostMapping
     public ResponseEntity<ProductResponse> create(
-            @Valid @RequestBody CreateProductRequest request
-    ) {
-        Product savedProduct = service.create(request);
-        ProductResponse response =
-                ProductMapper.toResponse(savedProduct);
+            @Valid @RequestBody CreateProductRequest request) {
 
-        URI location = URI.create(
-                "/products/" + savedProduct.getId()
-        );
+        ProductResponse savedProduct = service.create(request);
+
+        URI location = URI.create("/products/" + savedProduct.id());
 
         return ResponseEntity
                 .created(location)
-                .body(response);
+                .body(savedProduct);
     }
 
     @PutMapping("/{id}")
-    public ProductResponse update(
+    public ProductResponse replace(
             @PathVariable Long id,
-            @Valid @RequestBody UpdateProductRequest request
-    ) {
-        Product updatedProduct = service.update(id, request);
-        return ProductMapper.toResponse(updatedProduct);
+            @Valid @RequestBody UpdateProductRequest request) {
+
+        return service.update(id, request);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
+
         service.delete(id);
+
         return ResponseEntity.noContent().build();
     }
 }

@@ -10,12 +10,12 @@ http:
     type: json
     data: |-
       {
-        "name": " ",
-        "sku": "TEST-BLANK-NAME",
-        "description": "Invalid product test.",
-        "category": "Testing",
-        "price": 10.00,
-        "stock": 1
+        "name": "Bottled silence",
+        "sku": "SILENCE-VM-002",
+        "description": "A carefully sealed container of complete silence.",
+        "category": "Invisible Collectibles",
+        "price": 19.99,
+        "stock": 8
       }
   auth: inherit
 

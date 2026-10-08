@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import jakarta.validation.Valid;
 import sbsd.webshop.main_service.category.dto.CategoryResponse;
 import sbsd.webshop.main_service.category.dto.CreateCategoryRequest;
 import sbsd.webshop.main_service.category.dto.UpdateCategoryRequest;

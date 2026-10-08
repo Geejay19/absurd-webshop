@@ -11,8 +11,8 @@ http:
     data: |-
       {
         "name": " ",
-        "sku": "TEST-BLANK-NAME",
-        "description": "Invalid product test.",
+        "sku": "INVALID-VM-001",
+        "description": "Validation test.",
         "category": "Testing",
         "price": 10.00,
         "stock": 1

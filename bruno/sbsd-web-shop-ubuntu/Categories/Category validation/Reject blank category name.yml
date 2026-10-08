@@ -5,13 +5,13 @@ info:
 
 http:
   method: POST
-  url: "{{baseUrl}}/category"
+  url: "{{baseUrl}}/categories"
   body:
     type: json
     data: |-
       {
         "name": " ",
-        "description": "Invalid category test.",
+        "description": "Validation test.",
         "active": true
       }
   auth: inherit

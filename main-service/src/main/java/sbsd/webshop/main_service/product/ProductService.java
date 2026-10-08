@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import sbsd.webshop.main_service.product.dto.CreateProductRequest;
+import sbsd.webshop.main_service.product.dto.ProductResponse;
 import sbsd.webshop.main_service.product.dto.UpdateProductRequest;
 
 @Service
@@ -16,23 +17,31 @@ public class ProductService {
         this.repository = repository;
     }
 
-    public List<Product> findAll() {
-        return repository.findAll();
+    public List<ProductResponse> findAll() {
+        return repository.findAll()
+                .stream()
+                .map(ProductMapper::toResponse)
+                .toList();
     }
 
-    public Product findById(Long id) {
-        return repository.findById(id)
-                .orElseThrow();
-    }
-
-    public Product create(CreateProductRequest request) {
-        Product product = ProductMapper.toEntity(request);
-        return repository.save(product);
-    }
-
-    public Product update(Long id, UpdateProductRequest request) {
+    public ProductResponse findById(Long id) {
         Product product = repository.findById(id)
-                .orElseThrow();
+                .orElseThrow(() -> new ProductNotFoundException(id));
+
+        return ProductMapper.toResponse(product);
+    }
+
+    public ProductResponse create(CreateProductRequest request) {
+        Product product = ProductMapper.toEntity(request);
+        Product saved = repository.save(product);
+
+        return ProductMapper.toResponse(saved);
+    }
+
+    public ProductResponse update(Long id, UpdateProductRequest request) {
+
+        Product product = repository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
 
         product.setName(request.name());
         product.setDescription(request.description());
@@ -40,10 +49,17 @@ public class ProductService {
         product.setPrice(request.price());
         product.setStock(request.stock());
 
-        return repository.save(product);
+        Product saved = repository.save(product);
+
+        return ProductMapper.toResponse(saved);
     }
 
     public void delete(Long id) {
+
+        if (!repository.existsById(id)) {
+            throw new ProductNotFoundException(id);
+        }
+
         repository.deleteById(id);
     }
 }

@@ -10,9 +10,9 @@ http:
     type: json
     data: |-
       {
-      "name": "Mythical Goods",
-      "description": "Products sourced from legendary creatures.",
-      "active": true
+        "name": "Invisible Collectibles",
+        "description": "Rare products that cannot normally be seen.",
+        "active": true
       }
   auth: inherit
 
