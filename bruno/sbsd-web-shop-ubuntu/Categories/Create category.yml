@@ -1,24 +1,33 @@
-info:
-  name: Create category
-  type: http
-  seq: 2
-
-http:
-  method: POST
-  url: "{{baseUrl}}/categories"
-  body:
-    type: json
-    data: |-
+{
+  "info": {
+    "name": "Create category",
+    "type": "http",
+    "seq": 5
+  },
+  "http": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/categories",
+    "body": {
+      "type": "json",
+      "data": "{\n  \"name\": \"Test category {{runId}}\",\n  \"description\": \"Lesson 6 test\",\n  \"active\": true\n}"
+    },
+    "auth": {
+      "type": "bearer",
+      "token": "{{adminToken}}"
+    }
+  },
+  "runtime": {
+    "scripts": [
       {
-        "name": "Invisible Collectibles",
-        "description": "Rare products that cannot normally be seen.",
-        "active": true
+        "type": "tests",
+        "code": "test(\"Create category: HTTP 201\", function () { expect(res.status).to.equal(201); });\nif (res.status === 201) bru.setEnvVar(\"categoryId\", res.body.id);\ntest(\"Response contract\", function () { expect(res.body.id).to.be.a(\"number\");expect(res.body.active).to.equal(true); });\n"
       }
-  auth: inherit
-
-settings:
-  encodeUrl: true
-  timeout: 0
-  followRedirects: true
-  maxRedirects: 5
-  forwardAuthorizationHeader: false
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

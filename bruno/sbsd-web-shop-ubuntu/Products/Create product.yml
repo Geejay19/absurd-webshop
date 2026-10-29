@@ -1,27 +1,33 @@
-info:
-  name: Create product
-  type: http
-  seq: 4
-
-http:
-  method: POST
-  url: "{{baseUrl}}/products"
-  body:
-    type: json
-    data: |-
+{
+  "info": {
+    "name": "Create product",
+    "type": "http",
+    "seq": 5
+  },
+  "http": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/products",
+    "body": {
+      "type": "json",
+      "data": "{\n  \"name\": \"Bottled silence {{runId}}\",\n  \"sku\": \"SIL-{{runId}}\",\n  \"description\": \"Lesson 6 test\",\n  \"category\": \"Absurd Goods\",\n  \"price\": 19.99,\n  \"stock\": 5\n}"
+    },
+    "auth": {
+      "type": "bearer",
+      "token": "{{adminToken}}"
+    }
+  },
+  "runtime": {
+    "scripts": [
       {
-        "name": "Bottled silence",
-        "sku": "SILENCE-VM-002",
-        "description": "A carefully sealed container of complete silence.",
-        "category": "Invisible Collectibles",
-        "price": 19.99,
-        "stock": 8
+        "type": "tests",
+        "code": "test(\"Create product: HTTP 201\", function () { expect(res.status).to.equal(201); });\nif (res.status === 201) bru.setEnvVar(\"productId\", res.body.id);\ntest(\"Response contract\", function () { expect(res.body.id).to.be.a(\"number\");expect(res.body.category).to.equal(\"Absurd Goods\"); expect(res.body.price).to.equal(19.99); expect(res.body.stock).to.equal(5); });\n"
       }
-  auth: inherit
-
-settings:
-  encodeUrl: true
-  timeout: 0
-  followRedirects: true
-  maxRedirects: 5
-  forwardAuthorizationHeader: false
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

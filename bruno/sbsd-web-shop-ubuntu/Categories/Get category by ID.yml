@@ -1,16 +1,25 @@
-info:
-  name: Get category by ID
-  type: http
-  seq: 3
-
-http:
-  method: GET
-  url: "{{baseUrl}}/categories/1"
-  auth: inherit
-
-settings:
-  encodeUrl: true
-  timeout: 0
-  followRedirects: true
-  maxRedirects: 5
-  forwardAuthorizationHeader: false
+{
+  "info": {
+    "name": "Get category by ID",
+    "type": "http",
+    "seq": 6
+  },
+  "http": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}"
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"Get category by ID: HTTP 200\", function () { expect(res.status).to.equal(200); });\ntest(\"Response contract\", function () { expect(res.body.id).to.equal(Number(bru.getEnvVar(\"categoryId\")));expect(res.body.active).to.equal(true); });\n"
+      }
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

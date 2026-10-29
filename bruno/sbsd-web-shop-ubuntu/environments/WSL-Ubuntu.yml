@@ -1,5 +1,17 @@
-name: WSL-Ubuntu
-variables:
-  - name: baseUrl
-    value: localhost:8080
-    description: ""
+{
+  "name": "WSL-Ubuntu",
+  "variables": [
+    {
+      "name": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "name": "adminUsername",
+      "value": "admin"
+    },
+    {
+      "name": "adminPassword",
+      "value": ""
+    }
+  ]
+}

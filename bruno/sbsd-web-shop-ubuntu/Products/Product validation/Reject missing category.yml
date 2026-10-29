@@ -1,26 +1,33 @@
-info:
-  name: Reject missing category
-  type: http
-  seq: 2
-
-http:
-  method: POST
-  url: "{{baseUrl}}/products"
-  body:
-    type: json
-    data: |-
+{
+  "info": {
+    "name": "Reject missing category",
+    "type": "http",
+    "seq": 2
+  },
+  "http": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/products",
+    "body": {
+      "type": "json",
+      "data": "{\n  \"name\": \"Bottled silence {{runId}}\",\n  \"sku\": \"SIL-{{runId}}\",\n  \"description\": \"Lesson 6 test\",\n  \"category\": null,\n  \"price\": 19.99,\n  \"stock\": 5\n}"
+    },
+    "auth": {
+      "type": "bearer",
+      "token": "{{adminToken}}"
+    }
+  },
+  "runtime": {
+    "scripts": [
       {
-      "name": "Product without category",
-      "sku": "TEST-NO-CATEGORY",
-      "description": "Invalid product test.",
-      "price": 10.00,
-      "stock": 1
+        "type": "tests",
+        "code": "test(\"Reject missing category: HTTP 400\", function () { expect(res.status).to.equal(400); });\ntest(\"Response contract\", function () { expect(res.body.title).to.equal(\"Validation failed\");expect(res.body.detail).to.include(\"category\"); });\n"
       }
-  auth: inherit
-
-settings:
-  encodeUrl: true
-  timeout: 0
-  followRedirects: true
-  maxRedirects: 5
-  forwardAuthorizationHeader: false
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

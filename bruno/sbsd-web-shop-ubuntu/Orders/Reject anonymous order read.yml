@@ -1,0 +1,25 @@
+{
+  "info": {
+    "name": "Reject anonymous order read",
+    "type": "http",
+    "seq": 5
+  },
+  "http": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/v1/orders/{{orderId}}"
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"Reject anonymous order read: HTTP 401\", function () { expect(res.status).to.equal(401); });\n"
+      }
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

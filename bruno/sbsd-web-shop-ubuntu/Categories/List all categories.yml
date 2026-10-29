@@ -1,24 +1,25 @@
-info:
-  name: List all categories
-  type: http
-  seq: 1
-
-http:
-  method: GET
-  url: "{{baseUrl}}/categories"
-  body:
-    type: json
-    data: |-
+{
+  "info": {
+    "name": "List all categories",
+    "type": "http",
+    "seq": 1
+  },
+  "http": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/v1/categories"
+  },
+  "runtime": {
+    "scripts": [
       {
-        "name": "Discontinued Experiments",
-        "description": "Products removed from ordinary sale because the results were too unpredictable.",
-        "active": false
+        "type": "tests",
+        "code": "test(\"List all categories: HTTP 200\", function () { expect(res.status).to.equal(200); });\ntest(\"Response contract\", function () { expect(res.body).to.be.an(\"array\"); res.body.forEach(x => { expect(x.id).to.be.a(\"number\"); expect(x.name).to.be.a(\"string\");expect(x.active).to.be.a(\"boolean\"); }); });\n"
       }
-  auth: inherit
-
-settings:
-  encodeUrl: true
-  timeout: 0
-  followRedirects: true
-  maxRedirects: 5
-  forwardAuthorizationHeader: false
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

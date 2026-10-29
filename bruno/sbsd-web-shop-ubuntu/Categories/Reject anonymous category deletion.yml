@@ -1,0 +1,25 @@
+{
+  "info": {
+    "name": "Reject anonymous category deletion",
+    "type": "http",
+    "seq": 9
+  },
+  "http": {
+    "method": "DELETE",
+    "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}"
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"Reject anonymous category deletion: HTTP 401\", function () { expect(res.status).to.equal(401); });\n"
+      }
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

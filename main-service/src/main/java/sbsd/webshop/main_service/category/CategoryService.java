@@ -22,7 +22,7 @@ public class CategoryService {
 
     public Category findById(Long id) {
         return repository.findById(id)
-                .orElseThrow();
+                .orElseThrow(() -> new CategoryNotFoundException(id));
     }
 
     public Category create(
@@ -39,7 +39,7 @@ public class CategoryService {
             UpdateCategoryRequest request
     ) {
         Category category = repository.findById(id)
-                .orElseThrow();
+                .orElseThrow(() -> new CategoryNotFoundException(id));
 
         category.setName(request.name());
         category.setDescription(request.description());
@@ -49,6 +49,7 @@ public class CategoryService {
     }
 
     public void delete(Long id) {
+        findById(id);
         repository.deleteById(id);
     }
 }

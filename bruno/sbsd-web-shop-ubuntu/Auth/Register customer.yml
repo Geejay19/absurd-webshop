@@ -1,0 +1,33 @@
+{
+  "info": {
+    "name": "Register customer",
+    "type": "http",
+    "seq": 1
+  },
+  "http": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/auth/register",
+    "body": {
+      "type": "json",
+      "data": "{\n  \"username\": \"{{customerUsername}}\",\n  \"password\": \"{{customerPassword}}\"\n}"
+    }
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "before-request",
+        "code": "const suffix = Date.now()+\"_\"+Math.random().toString(36).slice(2,7);\nbru.setEnvVar(\"runId\",suffix);\nbru.setEnvVar(\"customerUsername\",\"customer_\"+suffix);\nbru.setEnvVar(\"customerPassword\",\"Test_\"+suffix+\"_password\");"
+      },
+      {
+        "type": "tests",
+        "code": "test(\"Register customer: HTTP 201\", function () { expect(res.status).to.equal(201); });\ntest(\"Response contract\", function () { expect(res.body.role).to.equal(\"USER\"); expect(res.body.username).to.equal(bru.getEnvVar(\"customerUsername\")); expect(res.body).not.to.have.property(\"password\"); });\n"
+      }
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "info": {
+    "name": "Update product",
+    "type": "http",
+    "seq": 11
+  },
+  "http": {
+    "method": "PUT",
+    "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+    "body": {
+      "type": "json",
+      "data": "{\n  \"name\": \"Bottled silence {{runId}}\",\n  \"sku\": \"SIL-{{runId}}\",\n  \"description\": \"Lesson 6 test\",\n  \"category\": \"Absurd Goods\",\n  \"price\": 24.99,\n  \"stock\": 8\n}"
+    },
+    "auth": {
+      "type": "bearer",
+      "token": "{{adminToken}}"
+    }
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"Update product: HTTP 200\", function () { expect(res.status).to.equal(200); });\ntest(\"Response contract\", function () { expect(res.body.price).to.equal(24.99); expect(res.body.stock).to.equal(8); });\n"
+      }
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

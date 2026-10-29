@@ -1,0 +1,29 @@
+{
+  "info": {
+    "name": "Reject anonymous product creation",
+    "type": "http",
+    "seq": 3
+  },
+  "http": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/products",
+    "body": {
+      "type": "json",
+      "data": "{\n  \"name\": \"Bottled silence {{runId}}\",\n  \"sku\": \"SIL-{{runId}}\",\n  \"description\": \"Lesson 6 test\",\n  \"category\": \"Absurd Goods\",\n  \"price\": 19.99,\n  \"stock\": 5\n}"
+    }
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"Reject anonymous product creation: HTTP 401\", function () { expect(res.status).to.equal(401); });\n"
+      }
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

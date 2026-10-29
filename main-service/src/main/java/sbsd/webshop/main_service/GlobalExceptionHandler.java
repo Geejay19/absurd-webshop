@@ -14,6 +14,15 @@ import sbsd.webshop.main_service.product.ProductNotFoundException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(sbsd.webshop.main_service.category.CategoryNotFoundException.class)
+    public ProblemDetail handleCategoryNotFound(
+            sbsd.webshop.main_service.category.CategoryNotFoundException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        problem.setTitle("Category not found");
+        problem.setType(URI.create("https://webshop.example/errors/category-not-found"));
+        return problem;
+    }
+
     @ExceptionHandler(ProductNotFoundException.class)
     public ProblemDetail handleProductNotFound(ProductNotFoundException ex) {
 

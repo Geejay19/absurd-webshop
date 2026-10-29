@@ -18,7 +18,7 @@ import sbsd.webshop.main_service.category.dto.CreateCategoryRequest;
 import sbsd.webshop.main_service.category.dto.UpdateCategoryRequest;
 
 @RestController
-@RequestMapping("/categories")
+@RequestMapping("/api/v1/categories")
 public class CategoryController {
 
     private final CategoryService service;
@@ -45,7 +45,7 @@ public class CategoryController {
 
     @PostMapping
     public ResponseEntity<CategoryResponse> create(
-            @Valid @RequestBody CreateCategoryRequest request
+            @jakarta.validation.Valid @RequestBody CreateCategoryRequest request
     ) {
         Category savedCategory = service.create(request);
 
@@ -53,7 +53,7 @@ public class CategoryController {
                 CategoryMapper.toResponse(savedCategory);
 
         URI location = URI.create(
-                "/categories/" + savedCategory.getId()
+                "/api/v1/categories/" + savedCategory.getId()
         );
 
         return ResponseEntity
@@ -64,7 +64,7 @@ public class CategoryController {
     @PutMapping("/{id}")
     public CategoryResponse update(
             @PathVariable Long id,
-            @Valid @RequestBody UpdateCategoryRequest request
+            @jakarta.validation.Valid @RequestBody UpdateCategoryRequest request
     ) {
         Category updatedCategory =
                 service.update(id, request);

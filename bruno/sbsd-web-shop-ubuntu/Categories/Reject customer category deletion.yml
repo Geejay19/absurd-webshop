@@ -1,0 +1,29 @@
+{
+  "info": {
+    "name": "Reject customer category deletion",
+    "type": "http",
+    "seq": 10
+  },
+  "http": {
+    "method": "DELETE",
+    "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+    "auth": {
+      "type": "bearer",
+      "token": "{{customerToken}}"
+    }
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"Reject customer category deletion: HTTP 403\", function () { expect(res.status).to.equal(403); });\n"
+      }
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

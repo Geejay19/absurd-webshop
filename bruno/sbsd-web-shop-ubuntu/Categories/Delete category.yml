@@ -1,16 +1,29 @@
-info:
-  name: Delete category
-  type: http
-  seq: 5
-
-http:
-  method: DELETE
-  url: "{{baseUrl}}/categories/2"
-  auth: inherit
-
-settings:
-  encodeUrl: true
-  timeout: 0
-  followRedirects: true
-  maxRedirects: 5
-  forwardAuthorizationHeader: false
+{
+  "info": {
+    "name": "Delete category",
+    "type": "http",
+    "seq": 90
+  },
+  "http": {
+    "method": "DELETE",
+    "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+    "auth": {
+      "type": "bearer",
+      "token": "{{adminToken}}"
+    }
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"Delete category: HTTP 204\", function () { expect(res.status).to.equal(204); });\n"
+      }
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

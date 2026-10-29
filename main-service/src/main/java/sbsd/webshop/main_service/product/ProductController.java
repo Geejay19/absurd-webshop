@@ -13,7 +13,7 @@ import sbsd.webshop.main_service.product.dto.ProductResponse;
 import sbsd.webshop.main_service.product.dto.UpdateProductRequest;
 
 @RestController
-@RequestMapping("/products")
+@RequestMapping("/api/v1/products")
 public class ProductController {
 
     private final ProductService service;
@@ -38,7 +38,8 @@ public class ProductController {
 
         ProductResponse savedProduct = service.create(request);
 
-        URI location = URI.create("/products/" + savedProduct.id());
+        URI location = URI.create(
+                "/api/v1/products/" + savedProduct.id());
 
         return ResponseEntity
                 .created(location)
@@ -55,9 +56,7 @@ public class ProductController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-
         service.delete(id);
-
         return ResponseEntity.noContent().build();
     }
 }

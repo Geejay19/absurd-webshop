@@ -1,0 +1,33 @@
+{
+  "info": {
+    "name": "Reject invalid order quantity",
+    "type": "http",
+    "seq": 6
+  },
+  "http": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/orders",
+    "body": {
+      "type": "json",
+      "data": "{\n  \"productId\": 1,\n  \"quantity\": 0\n}"
+    },
+    "auth": {
+      "type": "bearer",
+      "token": "{{customerToken}}"
+    }
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"Reject invalid order quantity: HTTP 400\", function () { expect(res.status).to.equal(400); });\ntest(\"Response contract\", function () { expect(res.body.title).to.equal(\"Validation failed\");expect(res.body.detail).to.include(\"quantity\"); });\n"
+      }
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

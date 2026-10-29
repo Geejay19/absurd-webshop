@@ -1,0 +1,29 @@
+{
+  "info": {
+    "name": "Reject anonymous order",
+    "type": "http",
+    "seq": 1
+  },
+  "http": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/orders",
+    "body": {
+      "type": "json",
+      "data": "{\n  \"productId\": 1,\n  \"quantity\": 2,\n  \"username\": \"admin\"\n}"
+    }
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"Reject anonymous order: HTTP 401\", function () { expect(res.status).to.equal(401); });\n"
+      }
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

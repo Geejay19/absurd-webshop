@@ -11,7 +11,9 @@ public class ProductMapper {
         product.setName(request.name());
         product.setSku(request.sku());
         product.setDescription(request.description());
+        product.setCategory(request.category());
         product.setPrice(request.price());
+        product.setStock(request.stock());
 
         return product;
     }

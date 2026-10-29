@@ -1,0 +1,33 @@
+{
+  "info": {
+    "name": "Reject customer product update",
+    "type": "http",
+    "seq": 8
+  },
+  "http": {
+    "method": "PUT",
+    "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+    "body": {
+      "type": "json",
+      "data": "{\n  \"name\": \"Bottled silence {{runId}}\",\n  \"sku\": \"SIL-{{runId}}\",\n  \"description\": \"Lesson 6 test\",\n  \"category\": \"Absurd Goods\",\n  \"price\": 24.99,\n  \"stock\": 8\n}"
+    },
+    "auth": {
+      "type": "bearer",
+      "token": "{{customerToken}}"
+    }
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"Reject customer product update: HTTP 403\", function () { expect(res.status).to.equal(403); });\n"
+      }
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

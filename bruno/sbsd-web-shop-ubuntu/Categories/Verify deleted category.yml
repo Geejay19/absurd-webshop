@@ -1,0 +1,25 @@
+{
+  "info": {
+    "name": "Verify deleted category",
+    "type": "http",
+    "seq": 91
+  },
+  "http": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}"
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"Verify deleted category: HTTP 404\", function () { expect(res.status).to.equal(404); });\ntest(\"Response contract\", function () { expect(res.body.title).to.equal(\"Category not found\"); });\n"
+      }
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

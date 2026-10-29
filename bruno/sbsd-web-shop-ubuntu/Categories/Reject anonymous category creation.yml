@@ -1,0 +1,29 @@
+{
+  "info": {
+    "name": "Reject anonymous category creation",
+    "type": "http",
+    "seq": 3
+  },
+  "http": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/categories",
+    "body": {
+      "type": "json",
+      "data": "{\n  \"name\": \"Test category {{runId}}\",\n  \"description\": \"Lesson 6 test\",\n  \"active\": true\n}"
+    }
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"Reject anonymous category creation: HTTP 401\", function () { expect(res.status).to.equal(401); });\n"
+      }
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

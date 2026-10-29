@@ -1,0 +1,25 @@
+{
+  "info": {
+    "name": "Verify deleted product",
+    "type": "http",
+    "seq": 91
+  },
+  "http": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/v1/products/{{productId}}"
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"Verify deleted product: HTTP 404\", function () { expect(res.status).to.equal(404); });\ntest(\"Response contract\", function () { expect(res.body.title).to.equal(\"Product not found\"); });\n"
+      }
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

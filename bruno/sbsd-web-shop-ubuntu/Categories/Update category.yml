@@ -1,24 +1,33 @@
-info:
-  name: Update category
-  type: http
-  seq: 6
-
-http:
-  method: PUT
-  url: "{{baseUrl}}/categories/1"
-  body:
-    type: json
-    data: |-
+{
+  "info": {
+    "name": "Update category",
+    "type": "http",
+    "seq": 11
+  },
+  "http": {
+    "method": "PUT",
+    "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+    "body": {
+      "type": "json",
+      "data": "{\n  \"name\": \"Test category {{runId}}\",\n  \"description\": \"Lesson 6 test\",\n  \"active\": false\n}"
+    },
+    "auth": {
+      "type": "bearer",
+      "token": "{{adminToken}}"
+    }
+  },
+  "runtime": {
+    "scripts": [
       {
-        "name": "Premium Mythical Goods",
-        "description": "Rare products from legendary and imaginary creatures.",
-        "active": true
+        "type": "tests",
+        "code": "test(\"Update category: HTTP 200\", function () { expect(res.status).to.equal(200); });\ntest(\"Response contract\", function () { expect(res.body.active).to.equal(false); });\n"
       }
-  auth: inherit
-
-settings:
-  encodeUrl: true
-  timeout: 0
-  followRedirects: true
-  maxRedirects: 5
-  forwardAuthorizationHeader: false
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

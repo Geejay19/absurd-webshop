@@ -1,0 +1,33 @@
+{
+  "info": {
+    "name": "Place customer order",
+    "type": "http",
+    "seq": 2
+  },
+  "http": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/orders",
+    "body": {
+      "type": "json",
+      "data": "{\n  \"productId\": 1,\n  \"quantity\": 2,\n  \"username\": \"admin\"\n}"
+    },
+    "auth": {
+      "type": "bearer",
+      "token": "{{customerToken}}"
+    }
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"Place customer order: HTTP 201\", function () { expect(res.status).to.equal(201); });\nif (res.status === 201) bru.setEnvVar(\"orderId\", res.body.id);\ntest(\"Response contract\", function () { expect(res.body.username).to.equal(bru.getEnvVar(\"customerUsername\")); expect(res.body.quantity).to.equal(2); });\n"
+      }
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

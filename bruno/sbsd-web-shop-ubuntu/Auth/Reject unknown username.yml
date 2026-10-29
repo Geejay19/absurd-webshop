@@ -1,0 +1,29 @@
+{
+  "info": {
+    "name": "Reject unknown username",
+    "type": "http",
+    "seq": 6
+  },
+  "http": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/auth/login",
+    "body": {
+      "type": "json",
+      "data": "{\n  \"username\": \"missing_{{runId}}\",\n  \"password\": \"{{customerPassword}}\"\n}"
+    }
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"Reject unknown username: HTTP 401\", function () { expect(res.status).to.equal(401); });\ntest(\"Response contract\", function () { expect(res.body.error).to.equal(\"Unauthorized\"); expect(res.body).not.to.have.property(\"token\"); });\n"
+      }
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

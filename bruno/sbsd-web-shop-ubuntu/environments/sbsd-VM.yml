@@ -1,5 +1,17 @@
-name: sbsd-VM
-variables:
-  - name: baseUrl
-    value: http://172.16.6.57:8080
-    description: ""
+{
+  "name": "sbsd-VM",
+  "variables": [
+    {
+      "name": "baseUrl",
+      "value": "http://172.16.6.57:8080"
+    },
+    {
+      "name": "adminUsername",
+      "value": "admin"
+    },
+    {
+      "name": "adminPassword",
+      "value": ""
+    }
+  ]
+}
