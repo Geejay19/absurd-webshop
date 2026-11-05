@@ -1,17 +1,18 @@
-{
-  "name": "sbsd-VM",
-  "variables": [
-    {
-      "name": "baseUrl",
-      "value": "http://172.16.6.57:8080"
-    },
-    {
-      "name": "adminUsername",
-      "value": "admin"
-    },
-    {
-      "name": "adminPassword",
-      "value": ""
-    }
-  ]
-}
+name: sbsd-VM
+variables:
+  - name: baseUrl
+    value: http://172.16.6.57:8080
+  - name: adminUsername
+    value: admin
+  - name: adminPassword
+    value: admin-please-change
+  - name: runId
+    value: 1793867074740_79rld
+  - name: customerUsername
+    value: customer_1793867074740_79rld
+  - name: customerPassword
+    value: Test_1793867074740_79rld_password
+  - name: customerToken
+    value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJjdXN0b21lcl8xNzkzODY3MDc0NzQwXzc5cmxkIiwicm9sZSI6IlVTRVIiLCJpYXQiOjE3OTM4NjcwODcsImV4cCI6MTc5Mzg3MDY4N30.i1YiY69r2E7n4G2us1Sld9-sMgW_Y-uW2WUVBP8RhPEJkgfFiRQsQq5Y7-N_Cai0
+  - name: adminToken
+    value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbiIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5Mzg2NzEzMCwiZXhwIjoxNzkzODcwNzMwfQ.8HKC3j0JCh6R5frZk1e28WSy_bvhxiGrTDAUnXjxG7THJzXdwm31nBdHe_8MN0uu
