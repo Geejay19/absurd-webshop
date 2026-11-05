@@ -1,0 +1,29 @@
+{
+  "info": {
+    "name": "List own orders",
+    "type": "http",
+    "seq": 4
+  },
+  "http": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/v1/orders",
+    "auth": {
+      "type": "bearer",
+      "token": "{{customerToken}}"
+    }
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"List own orders: HTTP 200\", function () { expect(res.status).to.equal(200); });\ntest(\"Response is array scoped to customer\", function () { expect(res.body).to.be.an(\"array\"); res.body.forEach(function(order) { expect(order.username).to.equal(bru.getEnvVar(\"customerUsername\")); }); });\n"
+      }
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

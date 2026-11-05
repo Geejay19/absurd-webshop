@@ -3,8 +3,13 @@ package sbsd.webshop.main_service.product;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import sbsd.webshop.main_service.category.Category;
+import sbsd.webshop.main_service.category.CategoryNotFoundException;
+import sbsd.webshop.main_service.category.CategoryRepository;
 import sbsd.webshop.main_service.product.dto.CreateProductRequest;
+import sbsd.webshop.main_service.product.dto.PatchProductRequest;
 import sbsd.webshop.main_service.product.dto.ProductResponse;
 import sbsd.webshop.main_service.product.dto.UpdateProductRequest;
 
@@ -12,54 +17,60 @@ import sbsd.webshop.main_service.product.dto.UpdateProductRequest;
 public class ProductService {
 
     private final ProductRepository repository;
+    private final CategoryRepository categories;
 
-    public ProductService(ProductRepository repository) {
+    public ProductService(ProductRepository repository, CategoryRepository categories) {
         this.repository = repository;
+        this.categories = categories;
     }
 
+    private Category resolveCategory(Long categoryId) {
+        return categories.findById(categoryId)
+                .orElseThrow(() -> new CategoryNotFoundException(categoryId));
+    }
+
+    // N+1: each product triggers a separate SELECT for its category — intentional for now
+    @Transactional(readOnly = true)
     public List<ProductResponse> findAll() {
-        return repository.findAll()
-                .stream()
-                .map(ProductMapper::toResponse)
-                .toList();
+        return repository.findAll().stream().map(ProductMapper::toResponse).toList();
     }
 
+    @Transactional(readOnly = true)
     public ProductResponse findById(Long id) {
-        Product product = repository.findById(id)
-                .orElseThrow(() -> new ProductNotFoundException(id));
-
-        return ProductMapper.toResponse(product);
+        return ProductMapper.toResponse(
+                repository.findById(id).orElseThrow(() -> new ProductNotFoundException(id)));
     }
 
+    @Transactional
     public ProductResponse create(CreateProductRequest request) {
-        Product product = ProductMapper.toEntity(request);
-        Product saved = repository.save(product);
-
-        return ProductMapper.toResponse(saved);
+        Product p = ProductMapper.toEntity(request, resolveCategory(request.categoryId()));
+        return ProductMapper.toResponse(repository.save(p));
     }
 
+    @Transactional
     public ProductResponse update(Long id, UpdateProductRequest request) {
+        Product p = repository.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
+        p.setName(request.name());
+        p.setDescription(request.description());
+        p.setCategory(resolveCategory(request.categoryId()));
+        p.setPrice(request.price());
+        p.setStock(request.stock());
+        return ProductMapper.toResponse(repository.save(p));
+    }
 
-        Product product = repository.findById(id)
-                .orElseThrow(() -> new ProductNotFoundException(id));
-
-        product.setName(request.name());
-        product.setDescription(request.description());
-        product.setCategory(request.category());
-        product.setPrice(request.price());
-        product.setStock(request.stock());
-
-        Product saved = repository.save(product);
-
-        return ProductMapper.toResponse(saved);
+    @Transactional
+    public ProductResponse patch(Long id, PatchProductRequest request) {
+        Product p = repository.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
+        request.name().ifPresent(p::setName);
+        request.description().ifPresent(p::setDescription);
+        request.categoryId().ifPresent(cid -> p.setCategory(resolveCategory(cid)));
+        request.price().ifPresent(p::setPrice);
+        request.stock().ifPresent(p::setStock);
+        return ProductMapper.toResponse(repository.save(p));
     }
 
     public void delete(Long id) {
-
-        if (!repository.existsById(id)) {
-            throw new ProductNotFoundException(id);
-        }
-
+        if (!repository.existsById(id)) throw new ProductNotFoundException(id);
         repository.deleteById(id);
     }
 }

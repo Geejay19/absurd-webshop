@@ -16,7 +16,7 @@
     "scripts": [
       {
         "type": "tests",
-        "code": "test(\"Read own order: HTTP 200\", function () { expect(res.status).to.equal(200); });\ntest(\"Response contract\", function () { expect(res.body.username).to.equal(bru.getEnvVar(\"customerUsername\")); });\n"
+        "code": "test(\"Read own order: HTTP 200\", function () { expect(res.status).to.equal(200); });\ntest(\"Response contract\", function () { expect(res.body.username).to.equal(bru.getEnvVar(\"customerUsername\")); expect(res.body.lines).to.be.an(\"array\"); expect(res.body.lines.length).to.be.above(0); });\n"
       }
     ]
   },

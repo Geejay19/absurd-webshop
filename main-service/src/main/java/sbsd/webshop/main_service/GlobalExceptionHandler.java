@@ -3,6 +3,10 @@ package sbsd.webshop.main_service;
 import java.net.URI;
 import java.util.stream.Collectors;
 
+import jakarta.persistence.EntityNotFoundException;
+
+import org.springframework.dao.DataIntegrityViolationException;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -34,6 +38,22 @@ public class GlobalExceptionHandler {
         problem.setType(
                 URI.create("https://webshop.example/errors/product-not-found"));
 
+        return problem;
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleDataIntegrity(DataIntegrityViolationException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "A record with that value already exists");
+        problem.setTitle("Conflict");
+        problem.setType(URI.create("https://webshop.example/errors/conflict"));
+        return problem;
+    }
+
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ProblemDetail handleEntityNotFound(EntityNotFoundException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        problem.setTitle("Not found");
+        problem.setType(URI.create("https://webshop.example/errors/not-found"));
         return problem;
     }
 

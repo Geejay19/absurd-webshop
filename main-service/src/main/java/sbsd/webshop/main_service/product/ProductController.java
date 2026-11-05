@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import sbsd.webshop.main_service.product.dto.CreateProductRequest;
+import sbsd.webshop.main_service.product.dto.PatchProductRequest;
 import sbsd.webshop.main_service.product.dto.ProductResponse;
 import sbsd.webshop.main_service.product.dto.UpdateProductRequest;
 
@@ -33,25 +34,19 @@ public class ProductController {
     }
 
     @PostMapping
-    public ResponseEntity<ProductResponse> create(
-            @Valid @RequestBody CreateProductRequest request) {
-
-        ProductResponse savedProduct = service.create(request);
-
-        URI location = URI.create(
-                "/api/v1/products/" + savedProduct.id());
-
-        return ResponseEntity
-                .created(location)
-                .body(savedProduct);
+    public ResponseEntity<ProductResponse> create(@Valid @RequestBody CreateProductRequest request) {
+        ProductResponse saved = service.create(request);
+        return ResponseEntity.created(URI.create("/api/v1/products/" + saved.id())).body(saved);
     }
 
     @PutMapping("/{id}")
-    public ProductResponse replace(
-            @PathVariable Long id,
-            @Valid @RequestBody UpdateProductRequest request) {
-
+    public ProductResponse replace(@PathVariable Long id, @Valid @RequestBody UpdateProductRequest request) {
         return service.update(id, request);
+    }
+
+    @PatchMapping("/{id}")
+    public ProductResponse patch(@PathVariable Long id, @RequestBody PatchProductRequest request) {
+        return service.patch(id, request);
     }
 
     @DeleteMapping("/{id}")

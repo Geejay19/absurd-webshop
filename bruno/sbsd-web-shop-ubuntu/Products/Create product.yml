@@ -9,7 +9,7 @@
     "url": "{{baseUrl}}/api/v1/products",
     "body": {
       "type": "json",
-      "data": "{\n  \"name\": \"Bottled silence {{runId}}\",\n  \"sku\": \"SIL-{{runId}}\",\n  \"description\": \"Lesson 6 test\",\n  \"category\": \"Absurd Goods\",\n  \"price\": 19.99,\n  \"stock\": 5\n}"
+      "data": "{\n  \"name\": \"Bottled silence {{runId}}\",\n  \"sku\": \"SIL-{{runId}}\",\n  \"description\": \"A product with a nested category\",\n  \"categoryId\": 1,\n  \"price\": 19.99,\n  \"stock\": 5\n}"
     },
     "auth": {
       "type": "bearer",
@@ -20,7 +20,7 @@
     "scripts": [
       {
         "type": "tests",
-        "code": "test(\"Create product: HTTP 201\", function () { expect(res.status).to.equal(201); });\nif (res.status === 201) bru.setEnvVar(\"productId\", res.body.id);\ntest(\"Response contract\", function () { expect(res.body.id).to.be.a(\"number\");expect(res.body.category).to.equal(\"Absurd Goods\"); expect(res.body.price).to.equal(19.99); expect(res.body.stock).to.equal(5); });\n"
+        "code": "test(\"Create product: HTTP 201\", function () { expect(res.status).to.equal(201); });\nif (res.status === 201) bru.setEnvVar(\"productId\", res.body.id);\ntest(\"Response contract\", function () { expect(res.body.id).to.be.a(\"number\"); expect(res.body.category).to.be.an(\"object\"); expect(res.body.category.id).to.equal(1); expect(res.body.price).to.equal(19.99); expect(res.body.stock).to.equal(5); });\n"
       }
     ]
   },

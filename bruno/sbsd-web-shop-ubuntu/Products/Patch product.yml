@@ -1,0 +1,33 @@
+{
+  "info": {
+    "name": "Patch product",
+    "type": "http",
+    "seq": 12
+  },
+  "http": {
+    "method": "PATCH",
+    "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+    "body": {
+      "type": "json",
+      "data": "{\n  \"price\": 14.99,\n  \"stock\": 10\n}"
+    },
+    "auth": {
+      "type": "bearer",
+      "token": "{{adminToken}}"
+    }
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"Patch product: HTTP 200\", function () { expect(res.status).to.equal(200); });\ntest(\"Only supplied fields changed\", function () { expect(res.body.price).to.equal(14.99); expect(res.body.stock).to.equal(10); expect(res.body.category).to.be.an(\"object\"); });\n"
+      }
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

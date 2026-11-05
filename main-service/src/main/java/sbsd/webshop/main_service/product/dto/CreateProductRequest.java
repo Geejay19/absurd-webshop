@@ -21,9 +21,9 @@ public record CreateProductRequest(
         @Size(max = 2000)
         String description,
 
-        @NotBlank
-        @Size(max = 60)
-        String category,
+        @NotNull
+        @Positive
+        Long categoryId,
 
         @NotNull
         @Positive
@@ -31,5 +31,4 @@ public record CreateProductRequest(
 
         @PositiveOrZero
         int stock
-) {
-}
+) {}

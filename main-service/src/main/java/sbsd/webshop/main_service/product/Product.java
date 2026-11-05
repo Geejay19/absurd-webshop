@@ -2,104 +2,54 @@ package sbsd.webshop.main_service.product;
 
 import java.math.BigDecimal;
 
-import org.springframework.objenesis.strategy.StdInstantiatorStrategy;
+import jakarta.persistence.*;
+import sbsd.webshop.main_service.category.Category;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-
-@Entity 
+@Entity
 public class Product {
-    @Id 
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column ( nullable = false, unique = true, length = 120)
+    @Column(nullable = false, unique = true, length = 120)
     private String name;
 
-    @Column( nullable = false , unique = true , length = 40 )
+    @Column(nullable = false, unique = true, length = 40)
     private String sku;
 
-    @Column ( length = 2000)
+    @Column(length = 2000)
     private String description;
 
-    @Column ( nullable = false , precision = 10 , scale = 2)
+    @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
-    @Column ( nullable = false , length = 60)
-    private String category;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "category_id", nullable = false)
+    private Category category;
 
-    @Column ( nullable = false)
+    @Column(nullable = false)
     private int stock;
 
-     
-    public Product() {
-    }
+    public Product() {}
 
-    public Product(String name, BigDecimal price, String category, int stock) {
-        
-        this.name = name;
-        this.price = price;
-        this.category = category;
-        this.stock = stock;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public Long getId() {
-        return id;
-    }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public String getSku() { return sku; }
+    public void setSku(String sku) { this.sku = sku; }
 
-    public String getName() {
-        return name;
-    }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
 
-    public void setName(String name) {
-        this.name = name;
-    }
+    public BigDecimal getPrice() { return price; }
+    public void setPrice(BigDecimal price) { this.price = price; }
 
-    public BigDecimal getPrice() {
-        return price;
-    }
+    public Category getCategory() { return category; }
+    public void setCategory(Category category) { this.category = category; }
 
-    public void setPrice(BigDecimal price) {
-        this.price = price;
-    }
-
-    public String getCategory() {
-        return category;
-    }
-
-    public void setCategory(String category) {
-        this.category = category;
-    }
-
-    public int getStock() {
-        return stock;
-    }
-
-    public void setStock(int stock) {
-        this.stock = stock;
-    }
-
-    public String getDescription (){
-        return description;
-    }
-
-    public void setDescription (String description){
-        this.description = description;
-    }
-
-    public String getSku (){
-        return sku;
-    }
-
-    public void setSku (String sku){
-        this.sku = sku;
-    }
-
+    public int getStock() { return stock; }
+    public void setStock(int stock) { this.stock = stock; }
 }

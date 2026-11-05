@@ -1,0 +1,53 @@
+package sbsd.webshop.main_service.order;
+
+import java.util.List;
+
+import jakarta.persistence.EntityNotFoundException;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import sbsd.webshop.main_service.order.dto.CreateOrderRequest;
+import sbsd.webshop.main_service.order.dto.OrderResponse;
+import sbsd.webshop.main_service.product.Product;
+import sbsd.webshop.main_service.product.ProductRepository;
+
+@Service
+public class OrderService {
+
+    private final OrderRepository orders;
+    private final ProductRepository products;
+
+    public OrderService(OrderRepository orders, ProductRepository products) {
+        this.orders = orders;
+        this.products = products;
+    }
+
+    @Transactional
+    public OrderResponse create(CreateOrderRequest request, String username) {
+        Order order = new Order(username);
+        for (var lineReq : request.lines()) {
+            Product product = products.findById(lineReq.productId())
+                    .orElseThrow(() -> new EntityNotFoundException(
+                            "Product not found: " + lineReq.productId()));
+            order.addLine(new OrderLine(order, product, lineReq.quantity()));
+        }
+        return OrderResponse.from(orders.save(order));
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrderResponse> findAllByUsername(String username) {
+        return orders.findByUsername(username).stream().map(OrderResponse::from).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public OrderResponse findById(Long id, String username) {
+        Order order = orders.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Order not found"));
+        // Return 404 (not 403) on ownership mismatch to prevent probing other users' order IDs
+        if (!order.getUsername().equals(username)) {
+            throw new EntityNotFoundException("Order not found");
+        }
+        return OrderResponse.from(order);
+    }
+}

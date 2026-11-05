@@ -1,17 +1,30 @@
-{
-  "name": "WSL-Ubuntu",
-  "variables": [
-    {
-      "name": "baseUrl",
-      "value": "http://localhost:8080"
-    },
-    {
-      "name": "adminUsername",
-      "value": "admin"
-    },
-    {
-      "name": "adminPassword",
-      "value": ""
-    }
-  ]
-}
+name: WSL-Ubuntu
+variables:
+  - name: baseUrl
+    value: http://localhost:8080
+  - name: adminUsername
+    value: admin
+  - name: adminPassword
+    value: admin-please-change
+  - name: runId
+    value: 1793866501520_bpg4a
+  - name: customerUsername
+    value: customer_1793866501520_bpg4a
+  - name: customerPassword
+    value: Test_1793866501520_bpg4a_password
+  - name: customerToken
+    value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJjdXN0b21lcl8xNzkzODY2NTAxNTIwX2JwZzRhIiwicm9sZSI6IlVTRVIiLCJpYXQiOjE3OTM4NjY1MTMsImV4cCI6MTc5Mzg3MDExM30.Df8p9K6fMxA4Ik2Wkje2IL49rfx3HsBR1hu69GFy7Wj82EmMRoYFkT1FWlH6-lbc
+  - name: adminToken
+    value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbiIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5Mzg2NjQ3NywiZXhwIjoxNzkzODcwMDc3fQ.w2UPjWvr3pM03onudSwo-KuFrV9QzEgfUSFHuMHkkx4gcEcajYCk5XoPJkuU4J5g
+  - name: productId
+    value:
+      type: number
+      data: "1"
+  - name: categoryId
+    value:
+      type: number
+      data: "2"
+  - name: orderId
+    value:
+      type: number
+      data: "1"
