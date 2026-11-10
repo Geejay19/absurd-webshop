@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface OrderRepository extends JpaRepository<Order, Long> {
 
+    // username is always applied; status and since are optional (null means "don't filter on this")
     @Query("""
             SELECT o FROM Order o
             WHERE o.username = :username
