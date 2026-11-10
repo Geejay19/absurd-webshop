@@ -153,6 +153,7 @@ class OrderEndpointTest extends ApiIntegrationTest {
     @Test
     void getOtherUsersOrderReturns404() throws Exception {
         // Privacy: ownership mismatch returns 404, not 403, to prevent probing
+        // (the Bruno request for this case asserts the same thing)
         mvc.perform(get("/api/v1/orders/" + orderId)
                         .header("Authorization", "Bearer " + user2Token))
                 .andExpect(status().isNotFound());
