@@ -16,7 +16,7 @@
     "scripts": [
       {
         "type": "tests",
-        "code": "test(\"Reject other user reading order: HTTP 403\", function () { expect(res.status).to.equal(403); });\n"
+        "code": "test(\"Reject other user reading order: HTTP 404\", function () { expect(res.status).to.equal(404); });\n"
       }
     ]
   },

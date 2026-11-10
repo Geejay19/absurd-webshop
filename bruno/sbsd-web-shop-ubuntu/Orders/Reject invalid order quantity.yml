@@ -9,7 +9,7 @@
     "url": "{{baseUrl}}/api/v1/orders",
     "body": {
       "type": "json",
-      "data": "{\n  \"productId\": 1,\n  \"quantity\": 0\n}"
+      "data": "{\n  \"lines\": [\n    { \"productId\": {{productId}}, \"quantity\": 0 }\n  ]\n}"
     },
     "auth": {
       "type": "bearer",
