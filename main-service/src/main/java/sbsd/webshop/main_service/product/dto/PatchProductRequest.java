@@ -10,3 +10,4 @@ public record PatchProductRequest(
         Optional<BigDecimal> price,
         Optional<Integer> stock
 ) {}
+

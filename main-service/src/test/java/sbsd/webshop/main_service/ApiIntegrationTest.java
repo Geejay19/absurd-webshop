@@ -55,3 +55,4 @@ public abstract class ApiIntegrationTest {
         return loginAs(username, password);
     }
 }
+

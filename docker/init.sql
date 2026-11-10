@@ -5,3 +5,4 @@
 -- Test database
 CREATE DATABASE webshop_test;
 GRANT ALL PRIVILEGES ON DATABASE webshop_test TO webshop_user;
+

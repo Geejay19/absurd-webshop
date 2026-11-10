@@ -32,3 +32,4 @@ public record CreateProductRequest(
         @PositiveOrZero
         int stock
 ) {}
+

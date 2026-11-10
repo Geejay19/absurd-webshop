@@ -13,3 +13,4 @@ public record ProductResponse(
         BigDecimal price,
         int stock
 ) {}
+

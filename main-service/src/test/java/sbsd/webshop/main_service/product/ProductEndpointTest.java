@@ -173,3 +173,4 @@ class ProductEndpointTest extends ApiIntegrationTest {
                 .andExpect(status().isConflict());
     }
 }
+

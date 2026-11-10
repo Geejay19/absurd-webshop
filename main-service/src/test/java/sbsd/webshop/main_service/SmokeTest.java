@@ -12,3 +12,4 @@ class SmokeTest extends ApiIntegrationTest {
         mvc.perform(get("/")).andExpect(status().isOk());
     }
 }
+

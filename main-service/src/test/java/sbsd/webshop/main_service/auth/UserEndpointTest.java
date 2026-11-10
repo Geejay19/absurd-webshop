@@ -79,3 +79,4 @@ class UserEndpointTest extends ApiIntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 }
+

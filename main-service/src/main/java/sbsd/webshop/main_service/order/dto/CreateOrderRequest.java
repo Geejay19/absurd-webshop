@@ -8,3 +8,4 @@ import jakarta.validation.constraints.NotEmpty;
 public record CreateOrderRequest(
         @NotEmpty @Valid List<OrderLineRequest> lines
 ) {}
+

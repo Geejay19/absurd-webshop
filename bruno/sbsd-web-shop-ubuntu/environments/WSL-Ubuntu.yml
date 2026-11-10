@@ -13,7 +13,7 @@ variables:
   - name: customerPassword
     value: Test_1794334362725_or2h1_password
   - name: customerToken
-    value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJjdXN0b21lcl8xNzk0MzM0MzYyNzI1X29yMmgxIiwicm9sZSI6IlVTRVIiLCJpYXQiOjE3OTQzMzQzNjMsImV4cCI6MTc5NDMzNzk2M30.9l6u98NjnWuw_DvM8ZHA2OYyuNys47WMrIIegsL8KgqhrRs8yf02aOM-iawALese
+    value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJjdXN0b21lcl8xNzk0MzM0MzYyNzI1X29yMmgxIiwicm9sZSI6IlVTRVIiLCJpYXQiOjE3OTQzMzY4ODYsImV4cCI6MTc5NDM0MDQ4Nn0.jT2DNlfua1MmBRln4tr0fGN-kA-ArtkPg0oednsMvBJVC6NcRkEApE1VHC8fn-vf
   - name: adminToken
     value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbiIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5NDMzNDM2MywiZXhwIjoxNzk0MzM3OTYzfQ.sqKY7R6jb6In5yTvEgTXBgWRIgj4158IpQJzQNFRLReitf4oSytaJ_hCL50CjZJM
   - name: productId

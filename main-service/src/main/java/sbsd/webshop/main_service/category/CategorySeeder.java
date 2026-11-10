@@ -29,3 +29,4 @@ public class CategorySeeder implements CommandLineRunner {
         categories.save(c);
     }
 }
+
