@@ -1,17 +1,7 @@
-# Local agent guidance and planning (not coursework deliverables)
-AGENTS.md
-agent.md
-.agents/
-.codex/
-docs/architecture.md
-docs/project-status.md
-scripts/prepare_lesson6.py
+docs/
 
 # Generated verification artifacts and local secrets
 reports/
 .env
 *.log
 node_modules/
-
-docs/lessons
-
