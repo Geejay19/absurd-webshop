@@ -3,6 +3,7 @@ package sbsd.webshop.main_service.order;
 import jakarta.persistence.*;
 import sbsd.webshop.main_service.product.Product;
 
+// Line item of an order: a product plus the quantity ordered.
 @Entity
 @Table(name = "order_lines")
 public class OrderLine {
