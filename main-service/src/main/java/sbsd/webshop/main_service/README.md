@@ -129,6 +129,59 @@ Hibernate and Spring Data JPA
 PostgreSQL
 ```
 
+### Week 4: DTOs and Validation
+
+Products and categories were refactored to use request/response DTOs instead of exposing the entity directly, and bean validation was added.
+
+Features added:
+
+- Added `CreateProductRequest`, `UpdateProductRequest`, `ProductResponse` DTOs
+- Added `ProductMapper` to convert between `Product` and the DTOs
+- Added `CreateCategoryRequest`, `UpdateCategoryRequest`, `CategoryResponse` DTOs and `CategoryMapper`
+- Added bean validation annotations on the request DTOs (blank name, negative price, oversized SKU, missing category)
+- Rearranged `ProductController` and `CategoryController` to use the new DTOs instead of the entity
+- Added Bruno validation requests for the new rejection cases
+
+### Week 5: Error Handling and API Documentation
+
+The service got consistent error responses and generated API documentation.
+
+Features added:
+
+- Added `GlobalExceptionHandler` using Spring's `ProblemDetail` for consistent error responses
+- Added `ProductNotFoundException`
+- Added `springdoc-openapi-starter-webmvc-ui` (Swagger UI at `/swagger-ui.html`)
+- Updated Bruno requests to match the new error response format
+
+### Week 6: Authentication
+
+JWT-based authentication and role-based access control were added.
+
+Features added:
+
+- Added `User` entity, `Role` enum (`USER`, `ADMIN`), `UserRepository`
+- Added `JwtService`, `JwtAuthFilter`, `CustomUserDetailsService`
+- Added `AuthController` with `POST /api/v1/auth/register` and `/login`
+- Added `SecurityConfig`: anonymous reads, `ADMIN`-only writes on products/categories, authenticated-only orders
+- Seeded an admin user on startup (`AdminSeeder`)
+- Added `ShopOrder`, `OrderController`, `OrderRepository` so a customer can place and read their own orders
+- Added the Bruno `Auth` folder and rejection requests for anonymous/wrong-role/malformed-token cases
+
+### Week 7: JPA Relationships and Integration Tests
+
+Orders moved from a flat `ShopOrder` to a proper entity graph, and products gained a database-backed category relationship.
+
+Features added:
+
+- Replaced `ShopOrder` with `Order` + `OrderLine` (`@OneToMany`), each line pointing at a `Product`
+- Added `Product` → `Category` (`@ManyToOne`) relationship, with `categoryId` in the product DTOs
+- Added `CategorySeeder` to seed categories on startup
+- Split product DTOs further: added `PatchProductRequest` and `PATCH /api/v1/products/{id}`
+- Added `GlobalExceptionHandler` handlers for `DataIntegrityViolationException` (409, e.g. duplicate SKU/username) and `EntityNotFoundException` (404)
+- Added a separate `webshop_test` database and `application-test.properties` (`ddl-auto=create-drop`) for isolated test runs
+- Added `ApiIntegrationTest` base class plus `OrderEndpointTest`, `ProductEndpointTest`, `UserEndpointTest`, `SmokeTest` (MockMvc integration tests)
+- Updated the Bruno collection: `categoryId` in product requests, `lines[]` in order requests, `List own orders`, `Patch product`
+
 ### Week 8: Order Status and Query-Parameter Filtering
 
 Orders were given a status, and the order list endpoint was extended with optional, combinable query-parameter filters.
@@ -136,13 +189,13 @@ Orders were given a status, and the order list endpoint was extended with option
 Features added:
 
 - Added `OrderStatus` enum (`PENDING`, `PAID`, `SHIPPED`, `CANCELLED`) in the `order` package
-- Added `status` to `Order`, mapped with `@Enumerated(EnumType.STRING)`, not `ORDINAL` — storing the name keeps the database immune to the enum being reordered later
+- Added `status` to `Order`, mapped with `@Enumerated(EnumType.STRING)` — storing the name instead of `ORDINAL` keeps the database immune to the enum being reordered later
 - Added `createdAt` to `Order`, populated with `@CreationTimestamp`
-- New orders default to `PENDING`, assigned in `OrderService.create` — `CreateOrderRequest` has no `status` field, because the consumer has no business choosing it
-- Replaced the single `findByUsername` handler/query with one JPQL query, `OrderRepository.findFiltered`, using the `(:param IS NULL OR column = :param)` pattern so both filters are optional and combinable without a method per combination
-- `status` is compared as a cast `String` and `since` as a cast `timestamp` in the query, because PostgreSQL cannot infer a type for a bind parameter that only appears in an `IS NULL` check
-- `OrderController.list` binds `status` as `OrderStatus` (so `?status=BANANA` is rejected with `400` before the query ever runs) and `since` as `Instant`, both `@RequestParam(required = false)`
-- Results are ordered newest first (`ORDER BY createdAt DESC`)
+- New orders default to `PENDING`, assigned in `OrderService.create` — `CreateOrderRequest` has no `status` field
+- Replaced the single `findByUsername` query with one JPQL query, `OrderRepository.findFiltered`, using the `(:param IS NULL OR column = :param)` pattern so both filters are optional and combinable without a method per combination
+- `status` is compared as a cast `String` and `since` as a cast `timestamp` in the query, because PostgreSQL can't infer a type for a bind parameter that only appears in an `IS NULL` check
+- `OrderController.list` binds `status` as `OrderStatus` (so `?status=BANANA` returns `400`) and `since` as `Instant`, both `@RequestParam(required = false)`
+- Results ordered newest first (`ORDER BY createdAt DESC`)
 - Updated `OrderEndpointTest` and the Bruno `Orders` collection for the new field and the new filter requests
 
 Endpoint changed:
@@ -154,22 +207,22 @@ GET /api/v1/orders?since=2025-09-01T00:00:00Z
 GET /api/v1/orders?status=PAID&since=2025-09-01T00:00:00Z
 ```
 
-#### The counting exercise: what one field cost
+#### Counting exercise: what one field touched
 
-One field — `status` on `OrderResponse` — was added this lesson. Here is everywhere that single field touched, honestly tallied:
+Places the single new `status` field touched:
 
-1. `OrderStatus` — a brand new enum type
-2. `Order` — new `status` column, new `createdAt` column (needed for the `since` filter and ordering)
-3. `OrderResponse` — the new `status` and `createdAt` record components, and the `from(Order)` mapping line
+1. `OrderStatus` — new enum type
+2. `Order` — new `status` column, new `createdAt` column
+3. `OrderResponse` — new record components and the `from(Order)` mapping
 4. `OrderService.create` — assigning the `PENDING` default
-5. `OrderRepository` — the old single-filter `findByUsername` method was deleted entirely and replaced with `findFiltered`, carrying both new parameters
-6. `OrderController` — the old `findAll` handler was deleted and replaced with `list`, now taking two `@RequestParam`s
-7. The local and VM databases — `orders` needed a destructive `docker compose down -v && up -d` rebuild to pick up the new columns
-8. Every test in `OrderEndpointTest` that asserts on the order response shape, plus new tests for the filters and the `400` on a bad status
-9. Every Bruno request under `Orders/` — existing requests gained a `status` assertion, and three new requests were added just to exercise the filters
-10. The invisible one: every consumer of `GET /api/v1/orders` and `GET /api/v1/orders/{id}` now receives `status` and `createdAt` whether it asked for them or not
+5. `OrderRepository` — `findByUsername` replaced by `findFiltered`
+6. `OrderController` — `findAll` replaced by `list`, now taking two `@RequestParam`s
+7. Local and VM databases — `orders` needed a `docker compose down -v && up -d` rebuild
+8. `OrderEndpointTest` — existing assertions plus new tests for the filters and the `400`
+9. Bruno `Orders` requests — existing ones gained a `status` assertion, three new ones added
+10. Every existing consumer of `GET /api/v1/orders` and `/{id}` — now gets `status` and `createdAt` whether it asked for them or not
 
-That was one field, on a graph this service fully controls, with effectively one consumer (the customer's own order list). It still touched ten places, one of them destructive (the DB rebuild) and one of them invisible (every existing caller over-fetching two more fields than before). The product catalogue has five genuinely different consumers — a list view, a detail view, an order summary, search, and recommendations — each wanting a different subset of fields. Multiplying this cost by five demanding, frequently-changing readers is exactly why a fixed REST response shape does not scale for products, and exactly why `?fields=` or `?expand=` were deliberately not built here: they would only move the same multiplication into ad-hoc query-string parsing instead of solving it.
+One field, one service, effectively one consumer, and it still touched ten places. The product catalogue has at least five different consumers wanting different subsets of its fields, which is why a fixed REST shape doesn't scale for it, and why `?fields=`/`?expand=` weren't built here instead.
 
 ## Current Features
 
@@ -422,20 +475,15 @@ The `-v` option removes the named volume and permanently deletes the database da
 
 ## Current Status
 
-The Main Service has a working PostgreSQL-backed product API. All product operations have been tested locally and against the deployed course VM.
+The Main Service has a working PostgreSQL-backed product, category, and order API, with JWT authentication, validation, error handling, and order status filtering. All of it has been tested locally and against the deployed course VM.
 
-Product data remains available after restarting the Spring Boot application, confirming that the service uses persistent database storage instead of application memory.
+Data remains available after restarting the Spring Boot application, confirming the service uses persistent database storage instead of application memory.
 
 ## Planned Development
 
 Future development will include:
 
-- Additional webshop resources
-- Product validation
-- Improved error handling
-- Database relationships
-- Separation of product functionality into an independent service
-- API gateway integration
-- Authentication and authorization
-- GraphQL support
+- A GraphQL API for the product catalogue
+- Separation of product functionality into an independent service with its own database
+- API gateway in front of both services
 - Resilience and fault-tolerance patterns

@@ -19,14 +19,17 @@ As the project progresses, the system will include:
 
 ## Current Status
 
-The initial Spring Boot service is running successfully. The following tasks have been completed:
+`main-service` now has:
 
-- Created the `main-service` Spring Boot application
-- Added the first REST controller
-- Implemented a welcome endpoint at `GET /`
-- Tested the endpoint locally in a browser
-- Created a Bruno collection for API testing
-- Verified that the endpoint returns a `200 OK` response in Bruno
+- Product and category CRUD with DTOs and bean validation
+- Error handling via `GlobalExceptionHandler` and API docs via Swagger UI
+- JWT authentication and registration/login, with role-based access control
+- Orders: customers place and list their own orders, with `OrderLine` → `Product` relationships
+- Order status (`PENDING`/`PAID`/`SHIPPED`/`CANCELLED`) and `GET /api/v1/orders?status=&since=` filtering
+- A PostgreSQL-backed MockMvc integration test suite
+- A Bruno collection covering all of the above, against both local and VM environments
+
+See `main-service/src/main/java/sbsd/webshop/main_service/README.md` for the week-by-week detail.
 
 ## Technologies and Tools
 
@@ -146,11 +149,7 @@ To test the welcome endpoint:
 
 The project will be developed incrementally according to the course instructions. Upcoming work includes:
 
-- Configuring local and server environments in Bruno
-- Adding webshop functionality
-- Implementing additional independent services
-- Connecting services to separate databases
-- Adding an API gateway
-- Creating a GraphQL API
+- A GraphQL API for the product catalogue
+- Splitting products into their own service with its own database
+- Adding an API gateway in front of both services
 - Implementing resilience patterns
-- Deploying the application to the course server
