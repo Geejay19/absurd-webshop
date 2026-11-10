@@ -1,5 +1,6 @@
 package sbsd.webshop.main_service.order;
 
+import java.time.Instant;
 import java.util.List;
 
 import jakarta.persistence.EntityNotFoundException;
@@ -26,6 +27,7 @@ public class OrderService {
     @Transactional
     public OrderResponse create(CreateOrderRequest request, String username) {
         Order order = new Order(username);
+        order.setStatus(OrderStatus.PENDING);
         for (var lineReq : request.lines()) {
             Product product = products.findById(lineReq.productId())
                     .orElseThrow(() -> new EntityNotFoundException(
@@ -36,8 +38,11 @@ public class OrderService {
     }
 
     @Transactional(readOnly = true)
-    public List<OrderResponse> findAllByUsername(String username) {
-        return orders.findByUsername(username).stream().map(OrderResponse::from).toList();
+    public List<OrderResponse> findFiltered(String username, OrderStatus status, Instant since) {
+        String statusName = (status != null) ? status.name() : null;
+        return orders.findFiltered(username, statusName, since).stream()
+                .map(OrderResponse::from)
+                .toList();
     }
 
     @Transactional(readOnly = true)

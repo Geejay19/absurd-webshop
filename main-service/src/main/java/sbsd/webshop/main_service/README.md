@@ -129,6 +129,48 @@ Hibernate and Spring Data JPA
 PostgreSQL
 ```
 
+### Week 8: Order Status and Query-Parameter Filtering
+
+Orders were given a status, and the order list endpoint was extended with optional, combinable query-parameter filters.
+
+Features added:
+
+- Added `OrderStatus` enum (`PENDING`, `PAID`, `SHIPPED`, `CANCELLED`) in the `order` package
+- Added `status` to `Order`, mapped with `@Enumerated(EnumType.STRING)`, not `ORDINAL` — storing the name keeps the database immune to the enum being reordered later
+- Added `createdAt` to `Order`, populated with `@CreationTimestamp`
+- New orders default to `PENDING`, assigned in `OrderService.create` — `CreateOrderRequest` has no `status` field, because the consumer has no business choosing it
+- Replaced the single `findByUsername` handler/query with one JPQL query, `OrderRepository.findFiltered`, using the `(:param IS NULL OR column = :param)` pattern so both filters are optional and combinable without a method per combination
+- `status` is compared as a cast `String` and `since` as a cast `timestamp` in the query, because PostgreSQL cannot infer a type for a bind parameter that only appears in an `IS NULL` check
+- `OrderController.list` binds `status` as `OrderStatus` (so `?status=BANANA` is rejected with `400` before the query ever runs) and `since` as `Instant`, both `@RequestParam(required = false)`
+- Results are ordered newest first (`ORDER BY createdAt DESC`)
+- Updated `OrderEndpointTest` and the Bruno `Orders` collection for the new field and the new filter requests
+
+Endpoint changed:
+
+```http
+GET /api/v1/orders
+GET /api/v1/orders?status=PENDING
+GET /api/v1/orders?since=2025-09-01T00:00:00Z
+GET /api/v1/orders?status=PAID&since=2025-09-01T00:00:00Z
+```
+
+#### The counting exercise: what one field cost
+
+One field — `status` on `OrderResponse` — was added this lesson. Here is everywhere that single field touched, honestly tallied:
+
+1. `OrderStatus` — a brand new enum type
+2. `Order` — new `status` column, new `createdAt` column (needed for the `since` filter and ordering)
+3. `OrderResponse` — the new `status` and `createdAt` record components, and the `from(Order)` mapping line
+4. `OrderService.create` — assigning the `PENDING` default
+5. `OrderRepository` — the old single-filter `findByUsername` method was deleted entirely and replaced with `findFiltered`, carrying both new parameters
+6. `OrderController` — the old `findAll` handler was deleted and replaced with `list`, now taking two `@RequestParam`s
+7. The local and VM databases — `orders` needed a destructive `docker compose down -v && up -d` rebuild to pick up the new columns
+8. Every test in `OrderEndpointTest` that asserts on the order response shape, plus new tests for the filters and the `400` on a bad status
+9. Every Bruno request under `Orders/` — existing requests gained a `status` assertion, and three new requests were added just to exercise the filters
+10. The invisible one: every consumer of `GET /api/v1/orders` and `GET /api/v1/orders/{id}` now receives `status` and `createdAt` whether it asked for them or not
+
+That was one field, on a graph this service fully controls, with effectively one consumer (the customer's own order list). It still touched ten places, one of them destructive (the DB rebuild) and one of them invisible (every existing caller over-fetching two more fields than before). The product catalogue has five genuinely different consumers — a list view, a detail view, an order summary, search, and recommendations — each wanting a different subset of fields. Multiplying this cost by five demanding, frequently-changing readers is exactly why a fixed REST response shape does not scale for products, and exactly why `?fields=` or `?expand=` were deliberately not built here: they would only move the same multiplication into ad-hoc query-string parsing instead of solving it.
+
 ## Current Features
 
 The Main Service currently supports:

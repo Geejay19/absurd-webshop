@@ -85,6 +85,58 @@ class OrderEndpointTest extends ApiIntegrationTest {
                 .andExpect(jsonPath("$").isArray());
     }
 
+    @Test
+    void placedOrderDefaultsToPending() throws Exception {
+        mvc.perform(get("/api/v1/orders/" + orderId)
+                        .header("Authorization", "Bearer " + user1Token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PENDING"));
+    }
+
+    @Test
+    void filterByStatusReturnsOnlyMatchingOrders() throws Exception {
+        mvc.perform(get("/api/v1/orders?status=PENDING")
+                        .header("Authorization", "Bearer " + user1Token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$[*].status").value(org.hamcrest.Matchers.everyItem(
+                        org.hamcrest.Matchers.is("PENDING"))));
+    }
+
+    @Test
+    void filterByStatusWithNoMatchesReturnsEmptyList() throws Exception {
+        mvc.perform(get("/api/v1/orders?status=SHIPPED")
+                        .header("Authorization", "Bearer " + user1Token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
+    void filterBySinceInTheFutureReturnsEmptyList() throws Exception {
+        mvc.perform(get("/api/v1/orders?since=2999-01-01T00:00:00Z")
+                        .header("Authorization", "Bearer " + user1Token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
+    void filterByInvalidStatusReturns400() throws Exception {
+        mvc.perform(get("/api/v1/orders?status=BANANA")
+                        .header("Authorization", "Bearer " + user1Token))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void listOnlyReturnsAuthenticatedUsersOwnOrders() throws Exception {
+        mvc.perform(get("/api/v1/orders")
+                        .header("Authorization", "Bearer " + user2Token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].username").value(
+                        org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.not("orderuser1"))));
+    }
+
     // --- edge cases ---
 
     @Test

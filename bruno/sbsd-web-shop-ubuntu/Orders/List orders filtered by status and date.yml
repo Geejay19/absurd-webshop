@@ -1,0 +1,33 @@
+{
+  "info": {
+    "name": "List orders filtered by status and date",
+    "type": "http",
+    "seq": 9
+  },
+  "http": {
+    "method": "GET",
+    "url": "{{baseUrl}}/api/v1/orders?status=PENDING&since=2025-01-01T00:00:00Z",
+    "params": [
+      { "name": "status", "value": "PENDING", "type": "query", "enabled": true },
+      { "name": "since", "value": "2025-01-01T00:00:00Z", "type": "query", "enabled": true }
+    ],
+    "auth": {
+      "type": "bearer",
+      "token": "{{customerToken}}"
+    }
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"List orders filtered: HTTP 200\", function () { expect(res.status).to.equal(200); });\ntest(\"Both filters apply at once\", function () { expect(res.body).to.be.an(\"array\"); res.body.forEach(function(order) { expect(order.status).to.equal(\"PENDING\"); expect(new Date(order.createdAt).getTime()).to.be.at.least(new Date(\"2025-01-01T00:00:00Z\").getTime()); }); });\n"
+      }
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

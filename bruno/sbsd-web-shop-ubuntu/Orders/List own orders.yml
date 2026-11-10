@@ -16,7 +16,7 @@
     "scripts": [
       {
         "type": "tests",
-        "code": "test(\"List own orders: HTTP 200\", function () { expect(res.status).to.equal(200); });\ntest(\"Response is array scoped to customer\", function () { expect(res.body).to.be.an(\"array\"); res.body.forEach(function(order) { expect(order.username).to.equal(bru.getEnvVar(\"customerUsername\")); }); });\n"
+        "code": "test(\"List own orders: HTTP 200\", function () { expect(res.status).to.equal(200); });\ntest(\"Response is array scoped to customer\", function () { expect(res.body).to.be.an(\"array\"); res.body.forEach(function(order) { expect(order.username).to.equal(bru.getEnvVar(\"customerUsername\")); expect(order.status).to.exist; }); });\n"
       }
     ]
   },

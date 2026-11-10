@@ -1,6 +1,7 @@
 package sbsd.webshop.main_service.order;
 
 import java.net.URI;
+import java.time.Instant;
 import java.util.List;
 
 import jakarta.validation.Valid;
@@ -23,8 +24,11 @@ public class OrderController {
     }
 
     @GetMapping
-    public List<OrderResponse> findAll(Authentication authentication) {
-        return service.findAllByUsername(authentication.getName());
+    public List<OrderResponse> list(
+            Authentication authentication,
+            @RequestParam(required = false) OrderStatus status,
+            @RequestParam(required = false) Instant since) {
+        return service.findFiltered(authentication.getName(), status, since);
     }
 
     @PostMapping
