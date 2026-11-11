@@ -1,18 +1,26 @@
 name: sbsd-VM
 variables:
   - name: baseUrl
-    value: http://172.16.6.57:8080
+    value: http://172.16.6.106:8080
   - name: adminUsername
     value: admin
   - name: adminPassword
     value: admin-please-change
   - name: runId
-    value: 1793867074740_79rld
+    value: 1794345391873_fb7ct
   - name: customerUsername
-    value: customer_1793867074740_79rld
+    value: customer_1794345391873_fb7ct
   - name: customerPassword
-    value: Test_1793867074740_79rld_password
+    value: Test_1794345391873_fb7ct_password
   - name: customerToken
-    value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJjdXN0b21lcl8xNzkzODY3MDc0NzQwXzc5cmxkIiwicm9sZSI6IlVTRVIiLCJpYXQiOjE3OTM4NjcwODcsImV4cCI6MTc5Mzg3MDY4N30.i1YiY69r2E7n4G2us1Sld9-sMgW_Y-uW2WUVBP8RhPEJkgfFiRQsQq5Y7-N_Cai0
+    value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJjdXN0b21lcl8xNzk0MzQ1MzkxODczX2ZiN2N0Iiwicm9sZSI6IlVTRVIiLCJpYXQiOjE3OTQzNDU0NTAsImV4cCI6MTc5NDM0OTA1MH0.U2xZLI7ZBH1tH_aT7hDd1eaBOzdL2dh10XfFO8l0DZif6RBxSZ7bEYR1d4Bv23Gu
   - name: adminToken
-    value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbiIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5Mzg2NzEzMCwiZXhwIjoxNzkzODcwNzMwfQ.8HKC3j0JCh6R5frZk1e28WSy_bvhxiGrTDAUnXjxG7THJzXdwm31nBdHe_8MN0uu
+    value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbiIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5NDM0NTc0NywiZXhwIjoxNzk0MzQ5MzQ3fQ.LRQiiG_GwtgHz7FjroioTU6Jqri1mH2Ai_-6H-OVsaqK0DRGNB5hrKznrnnV2doV
+  - name: productId
+    value:
+      type: number
+      data: "1"
+  - name: orderId
+    value:
+      type: number
+      data: "1"
