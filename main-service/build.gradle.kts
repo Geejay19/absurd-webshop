@@ -27,6 +27,8 @@ dependencies {
 	implementation("io.jsonwebtoken:jjwt-api:0.12.6")
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0")
 	implementation("org.springframework.boot:spring-boot-starter-graphql")
+	testImplementation("org.springframework.graphql:spring-graphql-test")
+	testImplementation("org.springframework:spring-webflux")
 	runtimeOnly("org.postgresql:postgresql")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 	runtimeOnly("io.jsonwebtoken:jjwt-impl:0.12.6")
