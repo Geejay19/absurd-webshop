@@ -1,0 +1,34 @@
+info:
+  name: Product slim
+  type: graphql
+  seq: 1
+
+graphql:
+  method: POST
+  url: "{{baseUrl}}/graphql"
+  body:
+    query: |-
+      {
+        products {
+          name
+          price
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("products slim response has only the requested fields", function() {
+          expect(res.body.data.products).to.be.an("array");
+          expect(res.body.data.products[0]).to.have.property("name");
+          expect(res.body.data.products[0]).to.not.have.property("sku");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

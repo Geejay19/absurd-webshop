@@ -1,0 +1,41 @@
+info:
+  name: Product full
+  type: graphql
+  seq: 2
+
+graphql:
+  method: POST
+  url: "{{baseUrl}}/graphql"
+  body:
+    query: |-
+      {
+        products {
+          id
+          name
+          sku
+          description
+          category
+          price
+          inStock
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("products full response has every field", function() {
+          expect(res.body.data.products).to.be.an("array");
+          expect(res.body.data.products[0]).to.have.property("name");
+          expect(res.body.data.products[0]).to.have.property("sku");
+          expect(res.body.data.products[0]).to.have.property("category");
+          expect(res.body.data.products[0]).to.have.property("inStock");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,32 @@
+info:
+  name: Product by ID missing
+  type: graphql
+  seq: 4
+
+graphql:
+  method: POST
+  url: "{{baseUrl}}/graphql"
+  body:
+    query: |-
+      {
+        product(id: 999) {
+          name
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("product by id missing returns null, not an error", function() {
+          expect(res.body.data.product).to.equal(null);
+          expect(res.body).to.not.have.property("errors");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

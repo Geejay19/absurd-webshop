@@ -1,0 +1,34 @@
+info:
+  name: Unknown Field Is Rejected
+  type: graphql
+  seq: 5
+
+graphql:
+  method: POST
+  url: "{{baseUrl}}/graphql"
+  body:
+    query: |-
+      {
+        products {
+          name
+          weight
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("unknown field is rejected by the schema", function() {
+          expect(res.body).to.have.property("errors");
+          expect(res.body.errors).to.be.an("array");
+          expect(res.body).to.not.have.property("data");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
