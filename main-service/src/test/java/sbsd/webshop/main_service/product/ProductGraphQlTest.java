@@ -60,4 +60,35 @@ class ProductGraphQlTest extends ApiIntegrationTest {
                 .satisfy(errors -> assertThat(errors)
                         .anyMatch(error -> error.getMessage().contains("weight")));
     }
+
+    @Test
+    void filteredQueryNarrowsResults() {
+        graphQlTester()
+                .document("""
+                        { products(filter: { nameContains: "GraphQL Test Widget" }) { name } }
+                        """)
+                .execute()
+                .path("products[0].name").entity(String.class).isEqualTo("GraphQL Test Widget")
+                .path("products[1]").pathDoesNotExist();
+    }
+
+    @Test
+    void createProductWithoutTokenIsRejected() {
+        graphQlTester()
+                .document("""
+                        mutation {
+                          createProduct(input: {
+                            name: "Should not exist",
+                            sku: "REJECT-001",
+                            categoryId: 1,
+                            price: 5.0,
+                            stock: 1
+                          }) { id }
+                        }
+                        """)
+                .execute()
+                .errors()
+                .satisfy(errors -> assertThat(errors)
+                        .anyMatch(error -> "UNAUTHORIZED".equals(error.getExtensions().get("classification"))));
+    }
 }
