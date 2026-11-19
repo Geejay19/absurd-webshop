@@ -5,3 +5,6 @@ reports/
 .env
 *.log
 node_modules/
+
+# Local working notes (reports, etc.) - not part of the project
+pro-docs/

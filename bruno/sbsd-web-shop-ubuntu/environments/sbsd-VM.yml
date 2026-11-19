@@ -15,7 +15,7 @@ variables:
   - name: customerToken
     value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJjdXN0b21lcl8xNzk0NDY4NzA5MjMwX3Jkemt2Iiwicm9sZSI6IlVTRVIiLCJpYXQiOjE3OTQ0Njg3MTQsImV4cCI6MTc5NDQ3MjMxNH0.rflY4dAzqYG6KZyYcD33eGhnE7_I37TCnG_uwdRxWZPvVVo6idnLTYKQG8aBmSo6
   - name: adminToken
-    value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbiIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5NDQ2ODcxOCwiZXhwIjoxNzk0NDcyMzE4fQ.lcNjF0jGmT7nStRtMpcYRpfMisLFW_q6OTky4hB3HHI9cFbCSHoF7ndZdLCxEEXA
+    value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbiIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5NDc1OTQ3MywiZXhwIjoxNzk0NzYzMDczfQ.EtAI2ddTx7j3EhGGlwXfNvqO7AjgXyL8B0OPSeU_GLW7KKCwDHBm-Mfnmd4kQwDn
   - name: productId
     value:
       type: number
