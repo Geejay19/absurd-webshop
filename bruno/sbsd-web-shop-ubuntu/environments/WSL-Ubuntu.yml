@@ -7,15 +7,15 @@ variables:
   - name: adminPassword
     value: admin-please-change
   - name: runId
-    value: 1794334362725_or2h1
+    value: 1795072393926_bl2jk
   - name: customerUsername
-    value: customer_1794334362725_or2h1
+    value: customer_1795072393926_bl2jk
   - name: customerPassword
-    value: Test_1794334362725_or2h1_password
+    value: Test_1795072393926_bl2jk_password
   - name: customerToken
-    value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJjdXN0b21lcl8xNzk0MzM0MzYyNzI1X29yMmgxIiwicm9sZSI6IlVTRVIiLCJpYXQiOjE3OTQzMzY4ODYsImV4cCI6MTc5NDM0MDQ4Nn0.jT2DNlfua1MmBRln4tr0fGN-kA-ArtkPg0oednsMvBJVC6NcRkEApE1VHC8fn-vf
+    value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJjdXN0b21lcl8xNzk1MDcyMzkzOTI2X2JsMmprIiwicm9sZSI6IlVTRVIiLCJpYXQiOjE3OTUwNzI0MDAsImV4cCI6MTc5NTA3NjAwMH0.0ygE7-h5ehac43ZFcBVz7f3Pdq5NvVJZ_LBKPBYzwSeuu2vLzD6804hQCmXcUvHR
   - name: adminToken
-    value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbiIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5NDMzNDM2MywiZXhwIjoxNzk0MzM3OTYzfQ.sqKY7R6jb6In5yTvEgTXBgWRIgj4158IpQJzQNFRLReitf4oSytaJ_hCL50CjZJM
+    value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbiIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5NTA3MjQwOCwiZXhwIjoxNzk1MDc2MDA4fQ.wJVy0bqg6Pq4rdVYOkB_-tbDGhqnj_W6h2dOC_ULvo0uZD26SEIi1jpgMjZ1L9ZH
   - name: productId
     value:
       type: number
@@ -27,4 +27,4 @@ variables:
   - name: orderId
     value:
       type: number
-      data: "4"
+      data: "6"

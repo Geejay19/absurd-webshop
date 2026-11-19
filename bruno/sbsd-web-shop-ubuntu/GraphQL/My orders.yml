@@ -1,0 +1,41 @@
+info:
+  name: My orders
+  type: graphql
+  seq: 8
+
+graphql:
+  method: POST
+  url: "{{baseUrl}}/graphql"
+  body:
+    query: |-
+      {
+        myOrders {
+          id
+          status
+          createdAt
+          lines {
+            productId
+            productName
+            quantity
+          }
+        }
+      }
+  auth:
+    type: bearer
+    token: "{{customerToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("myOrders: no errors, no userId needed", function() {
+          expect(res.body.errors).to.be.undefined;
+          expect(res.body.data.myOrders).to.be.an("array");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

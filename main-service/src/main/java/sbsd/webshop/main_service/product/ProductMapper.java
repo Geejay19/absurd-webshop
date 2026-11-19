@@ -2,6 +2,7 @@ package sbsd.webshop.main_service.product;
 
 import sbsd.webshop.main_service.category.Category;
 import sbsd.webshop.main_service.category.dto.CategoryResponse;
+import sbsd.webshop.main_service.product.dto.CreateProductGraphQlInput;
 import sbsd.webshop.main_service.product.dto.CreateProductRequest;
 import sbsd.webshop.main_service.product.dto.ProductResponse;
 
@@ -15,6 +16,17 @@ public class ProductMapper {
         p.setCategory(category);
         p.setPrice(request.price());
         p.setStock(request.stock());
+        return p;
+    }
+
+    public static Product toEntity(CreateProductGraphQlInput input, Category category) {
+        Product p = new Product();
+        p.setName(input.name());
+        p.setSku(input.sku());
+        p.setDescription(input.description());
+        p.setCategory(category);
+        p.setPrice(input.price());
+        p.setStock(input.stock());
         return p;
     }
 
@@ -34,4 +46,3 @@ public class ProductMapper {
         );
     }
 }
-

@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import sbsd.webshop.main_service.category.Category;
 import sbsd.webshop.main_service.category.CategoryNotFoundException;
 import sbsd.webshop.main_service.category.CategoryRepository;
+import sbsd.webshop.main_service.product.dto.CreateProductGraphQlInput;
 import sbsd.webshop.main_service.product.dto.CreateProductRequest;
 import sbsd.webshop.main_service.product.dto.PatchProductRequest;
 import sbsd.webshop.main_service.product.dto.ProductResponse;
@@ -85,6 +86,12 @@ public class ProductService {
     }
 
     @Transactional
+    public ProductResponse create(CreateProductGraphQlInput input) {
+        Product p = ProductMapper.toEntity(input, resolveCategory(input.categoryId()));
+        return ProductMapper.toResponse(repository.save(p));
+    }
+
+    @Transactional
     public ProductResponse update(Long id, UpdateProductRequest request) {
         Product p = repository.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
         p.setName(request.name());
@@ -103,6 +110,13 @@ public class ProductService {
         request.categoryId().ifPresent(cid -> p.setCategory(resolveCategory(cid)));
         request.price().ifPresent(p::setPrice);
         request.stock().ifPresent(p::setStock);
+        return ProductMapper.toResponse(repository.save(p));
+    }
+
+    @Transactional
+    public ProductResponse updateStock(Long id, int stock) {
+        Product p = repository.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
+        p.setStock(stock);
         return ProductMapper.toResponse(repository.save(p));
     }
 

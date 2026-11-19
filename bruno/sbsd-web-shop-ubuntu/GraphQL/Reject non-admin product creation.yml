@@ -1,0 +1,41 @@
+info:
+  name: Reject non-admin product creation
+  type: graphql
+  seq: 7
+
+graphql:
+  method: POST
+  url: "{{baseUrl}}/graphql"
+  body:
+    query: |-
+      mutation {
+        createProduct(input: {
+          name: "Should not be created",
+          sku: "SHOULD-NOT-{{runId}}",
+          categoryId: 1,
+          price: 9.99,
+          stock: 1
+        }) {
+          id
+        }
+      }
+  auth:
+    type: bearer
+    token: "{{customerToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("createProduct by non-admin is rejected", function() {
+          expect(res.body.errors).to.be.an("array").with.length.above(0);
+          expect(res.body.errors[0].extensions.classification).to.equal("FORBIDDEN");
+          expect(res.body.data).to.be.null;
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

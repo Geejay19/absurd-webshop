@@ -1,6 +1,7 @@
 type Query {
     products(filter: ProductFilter): [Product!]!
     product(id: ID!): Product
+    myOrders: [Order!]!
 }
 
 input ProductFilter {
@@ -11,6 +12,20 @@ input ProductFilter {
     nameContains: String
 }
 
+input CreateProductInput {
+    name: String!
+    sku: String!
+    description: String
+    categoryId: ID!
+    price: Float!
+    stock: Int!
+}
+
+type Mutation {
+    createProduct(input: CreateProductInput!): Product!
+    updateProductStock(id: ID!, stock: Int!): Product!
+}
+
 type Product {
     id: ID!
     name: String!
@@ -19,4 +34,25 @@ type Product {
     category: String!
     price: Float!
     inStock: Boolean!
+}
+
+enum OrderStatus {
+    PENDING
+    PAID
+    SHIPPED
+    CANCELLED
+}
+
+type OrderLine {
+    id: ID!
+    productId: ID!
+    productName: String!
+    quantity: Int!
+}
+
+type Order {
+    id: ID!
+    status: OrderStatus!
+    createdAt: String!
+    lines: [OrderLine!]!
 }

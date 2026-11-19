@@ -1,0 +1,47 @@
+info:
+  name: Create product
+  type: graphql
+  seq: 6
+
+graphql:
+  method: POST
+  url: "{{baseUrl}}/graphql"
+  body:
+    query: |-
+      mutation {
+        createProduct(input: {
+          name: "GraphQL Mutation Widget {{runId}}",
+          sku: "GQL-MUT-{{runId}}",
+          categoryId: 1,
+          price: 29.99,
+          stock: 7
+        }) {
+          id
+          name
+          price
+          inStock
+        }
+      }
+  auth:
+    type: bearer
+    token: "{{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("createProduct mutation has no errors", function() {
+          expect(res.body.errors).to.be.undefined;
+        });
+        test("createProduct response contract", function() {
+          expect(res.body.data.createProduct.id).to.be.a("string");
+          expect(res.body.data.createProduct.name).to.equal("GraphQL Mutation Widget {{runId}}");
+          expect(res.body.data.createProduct.inStock).to.equal(true);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
