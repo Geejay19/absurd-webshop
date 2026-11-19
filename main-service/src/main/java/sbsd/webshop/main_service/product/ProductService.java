@@ -1,7 +1,10 @@
 package sbsd.webshop.main_service.product;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,6 +36,40 @@ public class ProductService {
     @Transactional(readOnly = true)
     public List<ProductResponse> findAll() {
         return repository.findAll().stream().map(ProductMapper::toResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductResponse> findFiltered(ProductFilter filter) {
+        if (filter == null) {
+            return findAll();
+        }
+
+        List<Specification<Product>> specs = new ArrayList<>();
+
+        if (filter.category() != null) {
+            specs.add((root, query, cb) ->
+                    cb.equal(root.join("category").get("name"), filter.category()));
+        }
+        if (filter.inStock() != null) {
+            specs.add((root, query, cb) -> filter.inStock()
+                    ? cb.greaterThan(root.get("stock"), 0)
+                    : cb.equal(root.get("stock"), 0));
+        }
+        if (filter.minPrice() != null) {
+            specs.add((root, query, cb) ->
+                    cb.ge(root.get("price"), BigDecimal.valueOf(filter.minPrice())));
+        }
+        if (filter.maxPrice() != null) {
+            specs.add((root, query, cb) ->
+                    cb.le(root.get("price"), BigDecimal.valueOf(filter.maxPrice())));
+        }
+        if (filter.nameContains() != null) {
+            specs.add((root, query, cb) ->
+                    cb.like(cb.lower(root.get("name")), "%" + filter.nameContains().toLowerCase() + "%"));
+        }
+
+        Specification<Product> spec = Specification.allOf(specs);
+        return repository.findAll(spec).stream().map(ProductMapper::toResponse).toList();
     }
 
     @Transactional(readOnly = true)
@@ -74,4 +111,3 @@ public class ProductService {
         repository.deleteById(id);
     }
 }
-

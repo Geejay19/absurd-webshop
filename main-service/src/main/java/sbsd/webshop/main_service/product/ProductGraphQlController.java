@@ -19,8 +19,8 @@ public class ProductGraphQlController {
     }
 
     @QueryMapping
-    public List<ProductResponse> products() {
-        return products.findAll();
+    public List<ProductResponse> products(@Argument ProductFilter filter) {
+        return products.findFiltered(filter);
     }
 
     @QueryMapping
