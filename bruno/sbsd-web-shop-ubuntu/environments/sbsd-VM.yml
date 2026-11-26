@@ -7,15 +7,15 @@ variables:
   - name: adminPassword
     value: admin-please-change
   - name: runId
-    value: 1794468709230_rdzkv
+    value: 1795087132045_fchmz
   - name: customerUsername
-    value: customer_1794468709230_rdzkv
+    value: customer_1795087132045_fchmz
   - name: customerPassword
-    value: Test_1794468709230_rdzkv_password
+    value: Test_1795087132045_fchmz_password
   - name: customerToken
-    value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJjdXN0b21lcl8xNzk0NDY4NzA5MjMwX3Jkemt2Iiwicm9sZSI6IlVTRVIiLCJpYXQiOjE3OTQ0Njg3MTQsImV4cCI6MTc5NDQ3MjMxNH0.rflY4dAzqYG6KZyYcD33eGhnE7_I37TCnG_uwdRxWZPvVVo6idnLTYKQG8aBmSo6
+    value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJjdXN0b21lcl8xNzk1MDg2OTMwOTMwX2g5Mmw1Iiwicm9sZSI6IlVTRVIiLCJpYXQiOjE3OTUwODY5MzUsImV4cCI6MTc5NTA5MDUzNX0.2UcCkpUkrCjbTzlJaAZ_Ku6BJOla5-dIkmK44ymDF29enGJQ_TBNg_OkRbGIPI56
   - name: adminToken
-    value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbiIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5NDc1OTQ3MywiZXhwIjoxNzk0NzYzMDczfQ.EtAI2ddTx7j3EhGGlwXfNvqO7AjgXyL8B0OPSeU_GLW7KKCwDHBm-Mfnmd4kQwDn
+    value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbiIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5NTA4NjkzOSwiZXhwIjoxNzk1MDkwNTM5fQ.e_03Owvkb3mJxiwBIkICglvqMHfTe9p6lr-QQh3T_EODxj_0_SS9lHGEIZs4yaLm
   - name: productId
     value:
       type: number

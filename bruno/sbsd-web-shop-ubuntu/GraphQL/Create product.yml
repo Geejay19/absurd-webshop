@@ -35,7 +35,7 @@ runtime:
         });
         test("createProduct response contract", function() {
           expect(res.body.data.createProduct.id).to.be.a("string");
-          expect(res.body.data.createProduct.name).to.equal("GraphQL Mutation Widget {{runId}}");
+          expect(res.body.data.createProduct.name).to.equal("GraphQL Mutation Widget " + bru.getEnvVar("runId"));
           expect(res.body.data.createProduct.inStock).to.equal(true);
         });
 
