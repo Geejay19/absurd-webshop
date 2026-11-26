@@ -6,10 +6,11 @@
   },
   "http": {
     "method": "DELETE",
-    "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+    "url": "{{catalogueUrl}}/api/v1/products/{{productId}}",
     "auth": {
-      "type": "bearer",
-      "token": "{{adminToken}}"
+      "type": "basic",
+      "username": "{{catalogueAdminUsername}}",
+      "password": "{{catalogueAdminPassword}}"
     }
   },
   "runtime": {

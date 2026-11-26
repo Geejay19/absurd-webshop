@@ -6,14 +6,15 @@
   },
   "http": {
     "method": "PATCH",
-    "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+    "url": "{{catalogueUrl}}/api/v1/products/{{productId}}",
     "body": {
       "type": "json",
       "data": "{\n  \"price\": 14.99,\n  \"stock\": 10\n}"
     },
     "auth": {
-      "type": "bearer",
-      "token": "{{adminToken}}"
+      "type": "basic",
+      "username": "{{catalogueAdminUsername}}",
+      "password": "{{catalogueAdminPassword}}"
     }
   },
   "runtime": {

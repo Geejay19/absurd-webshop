@@ -1,0 +1,33 @@
+{
+  "info": {
+    "name": "Place order via Gateway - success",
+    "type": "http",
+    "seq": 2
+  },
+  "http": {
+    "method": "POST",
+    "url": "{{baseUrl}}/api/v1/orders",
+    "body": {
+      "type": "json",
+      "data": "{\n  \"lines\": [\n    { \"productId\": {{productId}}, \"quantity\": 1 }\n  ]\n}"
+    },
+    "auth": {
+      "type": "bearer",
+      "token": "{{customerToken}}"
+    }
+  },
+  "runtime": {
+    "scripts": [
+      {
+        "type": "tests",
+        "code": "test(\"Place order via Gateway: HTTP 201\", function () { expect(res.status).to.equal(201); });\ntest(\"Price is the CATALOGUE's price, not one the client sent\", function () { expect(res.body.lines[0].unitPrice).to.equal(19.99); });\n"
+      }
+    ]
+  },
+  "settings": {
+    "encodeUrl": true,
+    "timeout": 15000,
+    "followRedirects": true,
+    "maxRedirects": 5
+  }
+}

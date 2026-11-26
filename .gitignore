@@ -8,3 +8,18 @@ node_modules/
 
 # Local working notes (reports, etc.) - not part of the project
 pro-docs/
+
+# Gradle (root build, shared across gateway/main-service/product-service)
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+.idea
+*.iws
+*.iml
+*.ipr
+.vscode/

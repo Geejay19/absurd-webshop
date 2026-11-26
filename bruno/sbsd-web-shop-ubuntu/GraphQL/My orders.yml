@@ -16,6 +16,7 @@ graphql:
           lines {
             productId
             productName
+            unitPrice
             quantity
           }
         }

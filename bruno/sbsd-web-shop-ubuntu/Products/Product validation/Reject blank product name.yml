@@ -6,14 +6,15 @@
   },
   "http": {
     "method": "POST",
-    "url": "{{baseUrl}}/api/v1/products",
+    "url": "{{catalogueUrl}}/api/v1/products",
     "body": {
       "type": "json",
       "data": "{\n  \"name\": \"\",\n  \"sku\": \"SIL-{{runId}}\",\n  \"description\": \"Lesson 6 test\",\n  \"category\": \"Absurd Goods\",\n  \"price\": 19.99,\n  \"stock\": 5\n}"
     },
     "auth": {
-      "type": "bearer",
-      "token": "{{adminToken}}"
+      "type": "basic",
+      "username": "{{catalogueAdminUsername}}",
+      "password": "{{catalogueAdminPassword}}"
     }
   },
   "runtime": {

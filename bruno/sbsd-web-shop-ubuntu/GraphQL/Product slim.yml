@@ -5,7 +5,7 @@ info:
 
 graphql:
   method: POST
-  url: "{{baseUrl}}/graphql"
+  url: "{{catalogueUrl}}/graphql"
   body:
     query: |-
       {

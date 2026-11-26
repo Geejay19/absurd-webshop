@@ -1,11 +1,24 @@
 name: sbsd-VM
 variables:
+  # The gateway's public port — the ONLY port an outside client (or Bruno,
+  # standing in for one) ever addresses directly.
   - name: baseUrl
     value: http://172.16.6.106:8080
   - name: adminUsername
     value: admin
   - name: adminPassword
     value: admin-please-change
+  # The Product Service's own internal address — used ONLY by the "direct"
+  # Catalogue requests, to show the difference from going through the gateway.
+  # A real external client would never be given this address.
+  - name: catalogueUrl
+    value: http://172.16.6.106:8081
+  # product-service has its own, separate security boundary — a single
+  # in-memory admin, HTTP Basic, independent of main-service's JWT/User table.
+  - name: catalogueAdminUsername
+    value: admin
+  - name: catalogueAdminPassword
+    value: admin
   - name: runId
     value: 1795087132045_fchmz
   - name: customerUsername
