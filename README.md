@@ -145,6 +145,53 @@ To test the welcome endpoint:
 4. Send the request.
 5. Confirm that the response status is `200 OK`.
 
+## Lesson 12: Running on the Cloud (EC2 + RDS)
+
+The three services (`gateway` on 8080, `product-service` on 8081, `main-service` on 8082) run on one EC2 instance. Their data lives in one Amazon RDS PostgreSQL instance with two databases: `productdb` (product-service) and `maindb` (main-service). Compute can be replaced at any time; the data survives restarts because it is in RDS, not in the app.
+
+### Configuration comes from the environment
+
+The datasource and secrets are not hardcoded. Each property reads an environment variable and falls back to a local-development default (the docker Postgres in `docker/`):
+
+| Variable | Used by | Purpose |
+|----------|---------|---------|
+| `SPRING_DATASOURCE_URL` / `_USERNAME` / `_PASSWORD` | product-service, main-service | database connection |
+| `CATALOGUE_GRAPHQL_URL` | main-service | internal address of the product service |
+| `JWT_SECRET` | main-service | JWT signing key |
+| `SEED_ADMIN_PASSWORD` | main-service | seeded admin password |
+| `CATALOGUE_ADMIN_PASSWORD` | product-service | catalogue admin password |
+
+No real password is committed. The defaults only work against the local docker database.
+
+### Network boundaries
+
+- EC2 security group: port 22 from my IP, port 8080 from anywhere. Ports 8081 and 8082 stay closed.
+- RDS security group: port 5432 from the EC2 security group only. RDS is not publicly accessible.
+
+### Deploy
+
+```bash
+# on the EC2 box, from the repo root
+./gradlew :gateway:bootJar :product-service:bootJar :main-service:bootJar
+
+export RDS_ENDPOINT=<endpoint>.rds.amazonaws.com
+export DB_PASSWORD='<rds master password>'
+export JWT_SECRET='<random string, at least 32 characters>'
+export SEED_ADMIN_PASSWORD='<main-service admin password>'
+export CATALOGUE_ADMIN_PASSWORD='<product-service admin password>'
+./start.sh
+```
+
+Create the two databases once from the box: `CREATE DATABASE productdb;` and `CREATE DATABASE maindb;`.
+
+### Health checks
+
+On the box, `curl -s localhost:8081/actuator/health` (product), `localhost:8082/actuator/health` (main) and `localhost:8080/actuator/health` (gateway). Product and main include a database check. The gateway health is also reachable from outside on port 8080.
+
+### Bruno
+
+Use the `cloud` environment in `bruno/sbsd-web-shop-ubuntu/environments/`: replace `REPLACE-WITH-EC2-PUBLIC-DNS` with the instance's public DNS (it changes each time the lab starts). Requests through the gateway on 8080 should pass; direct requests to 8081 should fail from outside.
+
 ## Next Steps
 
 The project will be developed incrementally according to the course instructions. Upcoming work includes:
