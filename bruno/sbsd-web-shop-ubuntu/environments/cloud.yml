@@ -20,9 +20,9 @@ variables:
   - name: customerPassword
     value: Test_1795682390773_6o3h3_password
   - name: customerToken
-    value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJjdXN0b21lcl8xNzk1NjgyMzkwNzczXzZvM2gzIiwicm9sZSI6IlVTRVIiLCJpYXQiOjE3OTU2ODI0NDQsImV4cCI6MTc5NTY4NjA0NH0.iIe2JSaIBTXVLJ_OBPS8xkTnaQGzdZLFuT05eWmKCKBV1I1krJjFczvV6VaDelZL
+    value: 
   - name: adminToken
-    value: eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbiIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5NTA4NjkzOSwiZXhwIjoxNzk1MDkwNTM5fQ.e_03Owvkb3mJxiwBIkICglvqMHfTe9p6lr-QQh3T_EODxj_0_SS9lHGEIZs4yaLm
+    value: 
   - name: productId
     value:
       type: number
