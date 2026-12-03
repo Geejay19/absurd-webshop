@@ -28,6 +28,7 @@ dependencies {
 	// Cloud Gateway (reactive, on Netty) — no web MVC, no database, no JPA.
 	// Routing is all it does, and it is configured in application.yml, not Java.
 	implementation("org.springframework.cloud:spring-cloud-starter-gateway-server-webflux")
+	implementation("org.springframework.boot:spring-boot-starter-actuator")
 	testImplementation("org.springframework.boot:spring-boot-starter-test")
 }
 
