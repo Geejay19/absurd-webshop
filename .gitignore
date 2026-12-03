@@ -5,6 +5,8 @@ reports/
 .env
 *.log
 node_modules/
+.gradle/
+build/
 
 # Local working notes (reports, etc.) - not part of the project
 pro-docs/
