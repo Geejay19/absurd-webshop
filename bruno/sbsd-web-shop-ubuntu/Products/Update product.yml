@@ -6,14 +6,15 @@
   },
   "http": {
     "method": "PUT",
-    "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+    "url": "{{catalogueUrl}}/api/v1/products/{{productId}}",
     "body": {
       "type": "json",
       "data": "{\n  \"name\": \"Bottled silence {{runId}}\",\n  \"description\": \"Updated description\",\n  \"categoryId\": 1,\n  \"price\": 24.99,\n  \"stock\": 8\n}"
     },
     "auth": {
-      "type": "bearer",
-      "token": "{{adminToken}}"
+      "type": "basic",
+      "username": "{{catalogueAdminUsername}}",
+      "password": "{{catalogueAdminPassword}}"
     }
   },
   "runtime": {

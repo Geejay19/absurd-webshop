@@ -1,0 +1,37 @@
+type Query {
+    products(filter: ProductFilter): [Product!]!
+    product(id: ID!): Product
+}
+
+input ProductFilter {
+    category: String
+    inStock: Boolean
+    minPrice: Float
+    maxPrice: Float
+    nameContains: String
+}
+
+input CreateProductInput {
+    name: String!
+    sku: String!
+    description: String
+    categoryId: ID!
+    price: Float!
+    stock: Int!
+}
+
+type Mutation {
+    createProduct(input: CreateProductInput!): Product!
+    updateProductStock(id: ID!, stock: Int!): Product!
+}
+
+type Product {
+    id: ID!
+    name: String!
+    sku: String!
+    description: String
+    category: String!
+    price: Float!
+    inStock: Boolean!
+    available: Boolean @deprecated(reason: "Use `inStock`. Scheduled for removal after 2026-12-31.")
+}

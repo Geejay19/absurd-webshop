@@ -6,7 +6,7 @@
   },
   "http": {
     "method": "PUT",
-    "url": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+    "url": "{{catalogueUrl}}/api/v1/categories/{{categoryId}}",
     "body": {
       "type": "json",
       "data": "{\n  \"name\": \"Test category {{runId}}\",\n  \"description\": \"Lesson 6 test\",\n  \"active\": false\n}"

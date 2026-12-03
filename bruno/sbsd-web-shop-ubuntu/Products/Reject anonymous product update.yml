@@ -6,7 +6,7 @@
   },
   "http": {
     "method": "PUT",
-    "url": "{{baseUrl}}/api/v1/products/{{productId}}",
+    "url": "{{catalogueUrl}}/api/v1/products/{{productId}}",
     "body": {
       "type": "json",
       "data": "{\n  \"name\": \"Bottled silence {{runId}}\",\n  \"sku\": \"SIL-{{runId}}\",\n  \"description\": \"Lesson 6 test\",\n  \"category\": \"Absurd Goods\",\n  \"price\": 24.99,\n  \"stock\": 8\n}"

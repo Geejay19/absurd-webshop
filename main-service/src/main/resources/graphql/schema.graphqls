@@ -1,40 +1,12 @@
 type Query {
-    products(filter: ProductFilter): [Product!]!
-    product(id: ID!): Product
     myOrders: [Order!]!
 }
 
-input ProductFilter {
-    category: String
-    inStock: Boolean
-    minPrice: Float
-    maxPrice: Float
-    nameContains: String
-}
-
-input CreateProductInput {
-    name: String!
-    sku: String!
-    description: String
-    categoryId: ID!
-    price: Float!
-    stock: Int!
-}
-
-type Mutation {
-    createProduct(input: CreateProductInput!): Product!
-    updateProductStock(id: ID!, stock: Int!): Product!
-}
-
-type Product {
-    id: ID!
-    name: String!
-    sku: String!
-    description: String
-    category: String!
-    price: Float!
-    inStock: Boolean!
-}
+# Product/catalogue types moved to the Product Service (its own GraphQL
+# endpoint, port 8081) in the Lesson 11 split — main-service no longer serves
+# or owns any of that data. An order line below records a SNAPSHOT of what the
+# catalogue said at order time (productId, productName, unitPrice), not a
+# reference to a Product.
 
 enum OrderStatus {
     PENDING
@@ -47,6 +19,7 @@ type OrderLine {
     id: ID!
     productId: ID!
     productName: String!
+    unitPrice: Float!
     quantity: Int!
 }
 

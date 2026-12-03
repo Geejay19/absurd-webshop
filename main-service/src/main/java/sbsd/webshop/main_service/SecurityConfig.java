@@ -45,8 +45,6 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/").permitAll()
                         .requestMatchers(HttpMethod.GET, "/welcome").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/categories", "/api/v1/categories/**").permitAll()
-                        .requestMatchers("/api/v1/categories", "/api/v1/categories/**").hasRole("ADMIN")
 
                         .requestMatchers(
                                 "/swagger-ui.html",
@@ -55,16 +53,8 @@ public class SecurityConfig {
                                 "/v3/api-docs/**"
                         ).permitAll()
 
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/api/v1/products",
-                                "/api/v1/products/**"
-                        ).permitAll()
-
-                        .requestMatchers(
-                                "/api/v1/products",
-                                "/api/v1/products/**"
-                        ).hasRole("ADMIN")
+                        // Products and categories are no longer served here — they moved to
+                        // the Product Service with the Lesson 11 split.
 
                         .anyRequest().authenticated()
                 )

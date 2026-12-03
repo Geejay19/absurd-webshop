@@ -13,31 +13,38 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import sbsd.webshop.main_service.product.ProductNotFoundException;
+import sbsd.webshop.main_service.catalogue.CatalogueUnavailableException;
+import sbsd.webshop.main_service.catalogue.OutOfStockException;
+import sbsd.webshop.main_service.catalogue.ProductNotFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(sbsd.webshop.main_service.category.CategoryNotFoundException.class)
-    public ProblemDetail handleCategoryNotFound(
-            sbsd.webshop.main_service.category.CategoryNotFoundException ex) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
-        problem.setTitle("Category not found");
-        problem.setType(URI.create("https://webshop.example/errors/category-not-found"));
-        return problem;
-    }
+    // The Product entity/repository no longer live here — the catalogue is
+    // owned by the Product Service. These three handlers are typed errors for
+    // the cross-service call checkout now makes (see OrderService, CatalogueClient).
 
     @ExceptionHandler(ProductNotFoundException.class)
     public ProblemDetail handleProductNotFound(ProductNotFoundException ex) {
-
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.NOT_FOUND,
-                ex.getMessage());
-
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
         problem.setTitle("Product not found");
-        problem.setType(
-                URI.create("https://webshop.example/errors/product-not-found"));
+        problem.setType(URI.create("https://webshop.example/errors/product-not-found"));
+        return problem;
+    }
 
+    @ExceptionHandler(OutOfStockException.class)
+    public ProblemDetail handleOutOfStock(OutOfStockException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problem.setTitle("Out of stock");
+        problem.setType(URI.create("https://webshop.example/errors/out-of-stock"));
+        return problem;
+    }
+
+    @ExceptionHandler(CatalogueUnavailableException.class)
+    public ProblemDetail handleCatalogueUnavailable(CatalogueUnavailableException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
+        problem.setTitle("Catalogue unavailable");
+        problem.setType(URI.create("https://webshop.example/errors/catalogue-unavailable"));
         return problem;
     }
 

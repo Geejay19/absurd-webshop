@@ -1,0 +1,42 @@
+# The gateway owns no data and no domain logic — it only authenticates
+# callers from outside (not implemented in this coursework scope) and routes
+# each request to whichever service behind it should handle it.
+server:
+  port: 8080 # the one public port; outsiders only ever touch this
+
+spring:
+  application:
+    name: gateway
+  cloud:
+    # The Spring Cloud 2025.1.0 release train's compatibility check targets
+    # Spring Boot 4.0.x; this project is on 4.1.1 (matching the other two
+    # modules), one minor version ahead. The gateway's own routing code uses
+    # nothing version-specific, so the check is disabled rather than pinning
+    # the whole project to an older Boot version just for this one module.
+    compatibility-verifier:
+      enabled: false
+    # Lesson/demo material (and most docs still in circulation) write this as
+    # `spring.cloud.gateway.routes`. In the version resolved here, the webflux
+    # and webmvc gateway flavours were split into separate artifacts, and the
+    # properties prefix moved to `...gateway.server.webflux` accordingly.
+    gateway:
+      server:
+        webflux:
+          routes:
+            # Browsing the catalogue -> Product Service. Both GraphQL services
+            # serve at /graphql, so the gateway tells them apart by this public
+            # prefix, not by the service's own path; StripPrefix drops it
+            # before forwarding, so /catalog/graphql becomes /graphql on 8081.
+            - id: catalogue
+              uri: http://localhost:8081
+              predicates:
+                - Path=/catalog/**
+              filters:
+                - StripPrefix=1
+            # Everything else (orders, checkout, auth, myOrders) -> Main
+            # Service. This is the catch-all, so it MUST come last — a more
+            # specific route declared after it would never be reached.
+            - id: webshop
+              uri: http://localhost:8082
+              predicates:
+                - Path=/**

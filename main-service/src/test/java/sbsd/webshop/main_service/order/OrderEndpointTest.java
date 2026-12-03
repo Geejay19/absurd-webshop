@@ -5,12 +5,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
 import sbsd.webshop.main_service.ApiIntegrationTest;
+import sbsd.webshop.main_service.catalogue.StubCatalogueConfig;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 class OrderEndpointTest extends ApiIntegrationTest {
 
+    // The product no longer lives in this service — it's main-service's job to
+    // CALL the (stubbed, in tests) Product Service, not to create products
+    // itself. These ids are what StubCatalogueConfig answers for.
     private Long productId;
     private Long orderId;
     private String user1Token;
@@ -18,23 +22,7 @@ class OrderEndpointTest extends ApiIntegrationTest {
 
     @BeforeAll
     void setUp() throws Exception {
-        // Create a product as admin to order
-        String productBody = """
-                {
-                  "name": "Order Test Product",
-                  "sku": "ORD-TEST-001",
-                  "categoryId": 1,
-                  "price": 5.00,
-                  "stock": 100
-                }
-                """;
-        String location = mvc.perform(post("/api/v1/products")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(productBody)
-                        .header("Authorization", "Bearer " + adminToken()))
-                .andExpect(status().isCreated())
-                .andReturn().getResponse().getHeader("Location");
-        productId = Long.parseLong(location.substring(location.lastIndexOf('/') + 1));
+        productId = StubCatalogueConfig.IN_STOCK_PRODUCT_ID;
 
         // Register two users
         user1Token = registerAndLogin("orderuser1", "password123");
@@ -176,6 +164,31 @@ class OrderEndpointTest extends ApiIntegrationTest {
                         .content(body)
                         .header("Authorization", "Bearer " + user1Token))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void createOrderForOutOfStockProductReturns400() throws Exception {
+        String body = """
+                {"lines":[{"productId":%d,"quantity":1}]}
+                """.formatted(StubCatalogueConfig.OUT_OF_STOCK_PRODUCT_ID);
+        mvc.perform(post("/api/v1/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body)
+                        .header("Authorization", "Bearer " + user1Token))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void placedOrderRecordsAuthoritativePriceFromCatalogue() throws Exception {
+        String body = """
+                {"lines":[{"productId":%d,"quantity":1}]}
+                """.formatted(StubCatalogueConfig.IN_STOCK_PRODUCT_ID);
+        mvc.perform(post("/api/v1/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body)
+                        .header("Authorization", "Bearer " + user1Token))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.lines[0].unitPrice").value(5.00));
     }
 
     @Test
