@@ -1,0 +1,5 @@
+# Exclude everything from the build context
+*
+
+# Allow only the built jars that the Dockerfile copies
+!*/build/libs/*.jar
