@@ -1,202 +1,438 @@
 # Absurd Webshop
 
-A service-based online webshop developed as part of the **Service-Based Software Development** course. The project uses a deliberately unusual product catalogue so that the main focus remains on service architecture, API development, communication between services, and system resilience.
+A webshop backend built as three Spring Boot services behind an API gateway. It sells canned unicorn meat, artisanal air from a Finnish sauna and bottled silence: the products are absurd so that the focus stays on the architecture.
 
-## Project Overview
+Built as a course project for Service-Based Software Development (5G00GC13) at TAMK.
 
-The goal of this project is to build an online webshop using a service-based architecture.
+## Highlights
 
-The webshop sells fictional products such as canned unicorn meat, artisanal air from a Finnish sauna, certificates of cloud ownership, and bottled silence.
+- **Service split with separate databases.** The catalogue and the orders are owned by different services, and neither reads the other's database.
+- **API gateway.** Spring Cloud Gateway gives clients a single public port and routes each request to the right service.
+- **REST and GraphQL.** Products and categories have a REST API and a GraphQL API with filtering and mutations. Order history is also available through GraphQL.
+- **Service-to-service calls.** When an order is placed, the main service asks the product service for the current price and stock. Prices sent by the client are never trusted.
+- **Security.** JWT authentication with BCrypt password hashing and role-based access for customers and administrators.
+- **Configuration from the environment.** Database credentials and secrets for deployment are read from environment variables.
+- **Testing.** Integration tests with MockMvc and PostgreSQL, plus a Bruno collection for the API.
 
-As the project progresses, the system will include:
+## Contents
 
-- Independent backend services
-- Separate service databases
-- An API gateway
-- A GraphQL API
-- Resilience and fault-tolerance patterns
-- Local and server deployment environments
+- [Architecture](#architecture)
+- [How it works](#how-it-works)
+- [Data model](#data-model)
+- [Tech stack](#tech-stack)
+- [Project structure](#project-structure)
+- [Code guide](#code-guide)
+- [Run it locally](#run-it-locally)
+- [API overview](#api-overview)
+- [Tests](#tests)
+- [Deployment](#deployment)
+- [Current limitations](#current-limitations)
 
-## Current Status
+## Architecture
 
-`main-service` now has:
+```mermaid
+flowchart LR
+    client([Client]) --> gateway["gateway :8080"]
+    gateway -- "/catalog/**" --> product["product-service :8081"]
+    gateway -- "all other paths" --> main["main-service :8082"]
+    main -- "GraphQL: price and stock" --> product
+    product --> productdb[("productdb")]
+    main --> maindb[("orders and users database")]
+```
 
-- Product and category CRUD with DTOs and bean validation
-- Error handling via `GlobalExceptionHandler` and API docs via Swagger UI
-- JWT authentication and registration/login, with role-based access control
-- Orders: customers place and list their own orders, with `OrderLine` → `Product` relationships
-- Order status (`PENDING`/`PAID`/`SHIPPED`/`CANCELLED`) and `GET /api/v1/orders?status=&since=` filtering
-- A PostgreSQL-backed MockMvc integration test suite
-- A Bruno collection covering all of the above, against both local and VM environments
+| Service | Responsibility | Data it owns |
+|---------|----------------|--------------|
+| `gateway` | Public entry point and routing | None |
+| `product-service` | Product catalogue and stock | Products, categories |
+| `main-service` | Registration, login and orders | Users, orders, order lines |
 
-See `main-service/src/main/java/sbsd/webshop/main_service/README.md` for the week-by-week detail.
+The gateway removes the `/catalog` prefix before forwarding, so `/catalog/graphql` reaches the product service as `/graphql`. The main service calls the product service directly, not through the gateway.
 
-## Technologies and Tools
+### Layers inside a service
 
-- Java
-- Spring Boot
-- Spring Web
-- Gradle
-- Bruno API Client
-- Visual Studio Code
-- Git and GitLab
-- Ubuntu / Windows Subsystem for Linux
+```mermaid
+flowchart TD
+    request([HTTP request]) --> security["Security filter chain"]
+    security --> controller["REST and GraphQL controllers"]
+    controller --> service["Services: business rules"]
+    service --> repository["Spring Data repositories"]
+    repository --> database[("PostgreSQL")]
+    controller -. "errors" .-> handler["Exception handlers"]
+```
 
-## Repository Structure
+## How it works
+
+### Logging in
+
+```mermaid
+sequenceDiagram
+    actor C as Customer
+    participant G as gateway
+    participant M as main-service
+    participant DB as Database
+
+    C->>G: POST /api/v1/auth/register
+    G->>M: forward
+    M->>DB: save user with hashed password
+    M-->>C: 201 Created
+
+    C->>G: POST /api/v1/auth/login
+    G->>M: forward
+    M->>DB: find user
+    M-->>C: JWT, valid for one hour
+
+    C->>G: GET /api/v1/orders with Bearer token
+    G->>M: forward
+    M->>M: verify token signature and expiry
+    M->>DB: read this user's orders
+    M-->>C: order list
+```
+
+### Placing an order
+
+```mermaid
+sequenceDiagram
+    actor C as Customer
+    participant G as gateway
+    participant M as main-service
+    participant P as product-service
+    participant DB as Order database
+
+    C->>G: POST /api/v1/orders (product ids and quantities)
+    G->>M: forward
+    loop each order line
+        M->>P: GraphQL product(id): name, price, inStock
+        P-->>M: product data
+    end
+    alt every product exists and is in stock
+        M->>DB: save order with a price snapshot
+        M-->>C: 201 Created
+    else product not found
+        M-->>C: 404 Not Found
+    else out of stock
+        M-->>C: 400 Bad Request
+    else catalogue unreachable
+        M-->>C: 503 Service Unavailable
+    end
+```
+
+## Data model
+
+Each service has its own database. An order line stores a copy of the product's name and price, so later catalogue changes do not alter old orders. `productId` is only a reference by value, not a foreign key.
+
+**Product service**
+
+```mermaid
+erDiagram
+    CATEGORY ||--o{ PRODUCT : contains
+    CATEGORY {
+        long id PK
+        string name UK
+        string description
+        boolean active
+    }
+    PRODUCT {
+        long id PK
+        string name UK
+        string sku UK
+        string description
+        decimal price
+        int stock
+    }
+```
+
+**Main service**
+
+```mermaid
+erDiagram
+    ORDERS ||--|{ ORDER_LINES : has
+    USERS {
+        long id PK
+        string username UK
+        string password
+        string role
+    }
+    ORDERS {
+        long id PK
+        string username
+        string status
+        datetime createdAt
+    }
+    ORDER_LINES {
+        long id PK
+        long productId
+        string productName
+        decimal unitPrice
+        int quantity
+    }
+```
+
+## Tech stack
+
+Java 21, Spring Boot 4, Spring Cloud Gateway, Spring Security, Spring Data JPA, Spring for GraphQL, PostgreSQL, Gradle, Docker, AWS EC2 and RDS, Bruno.
+
+## Project structure
 
 ```text
-service-based-development/
-├── bruno/                  # Saved Bruno API collection and requests
-├── main-service/           # Current Spring Boot service
-│   ├── gradle/             # Gradle wrapper files
-│   ├── src/
-│   │   ├── main/
-│   │   │   ├── java/       # Application source code
-│   │   │   └── resources/  # Application configuration and resources
-│   │   └── test/           # Automated tests
-│   ├── build.gradle.kts    # Gradle build configuration
-│   ├── gradlew             # Gradle wrapper for Linux and macOS
-│   ├── gradlew.bat         # Gradle wrapper for Windows
-│   └── settings.gradle.kts
-└── product-service/        # Reserved for a service added later in the course
+.
+├── gateway/                    # API gateway
+│   ├── src/main/java/sbsd/webshop/gateway/
+│   ├── src/main/resources/application.yml      # routes
+│   └── build.gradle.kts
+├── product-service/            # Catalogue service
+│   ├── src/main/java/sbsd/webshop/product_service/
+│   │   ├── category/           # Categories (with dto/)
+│   │   └── product/            # Products (with dto/)
+│   ├── src/main/resources/
+│   │   ├── graphql/schema.graphqls
+│   │   ├── graphiql/index.html
+│   │   └── application.properties
+│   ├── src/test/               # Integration tests
+│   └── build.gradle.kts
+├── main-service/               # Users and orders service
+│   ├── src/main/java/sbsd/webshop/main_service/
+│   │   ├── auth/               # Registration, login, JWT
+│   │   ├── catalogue/          # Client for the product service
+│   │   ├── order/              # Orders (with dto/)
+│   │   └── user/               # User entity and roles
+│   ├── src/main/resources/
+│   │   ├── graphql/schema.graphqls
+│   │   ├── graphiql/index.html
+│   │   └── application.properties
+│   ├── src/test/               # Integration tests
+│   └── build.gradle.kts
+├── bruno/                      # API request collection
+├── docker/                     # Local PostgreSQL (Compose file and init script)
+├── Dockerfile                  # Container image for any one service
+├── start.sh                    # Starts all three services on a server
+├── settings.gradle.kts         # Declares the three Gradle modules
+└── build.gradle.kts            # Shared Gradle settings
 ```
 
-## Prerequisites
+## Code guide
 
-Before running the project, ensure that a compatible Java Development Kit is installed.
+Every Java file in the project, grouped by service and package.
 
-Check the installed Java version:
+### gateway
+
+**Application**
+
+| File | What it does |
+|------|--------------|
+| `GatewayApplication.java` | Starts the gateway. Routing is configured in `application.yml`, not in Java. |
+
+### product-service
+
+**Application and shared**
+
+| File | What it does |
+|------|--------------|
+| `ProductServiceApplication.java` | Starts the service. |
+| `SecurityConfig.java` | Makes catalogue reads public and requires the admin, using HTTP Basic, for REST writes. |
+| `GlobalExceptionHandler.java` | Turns REST errors (not found, duplicate value, invalid input) into Problem Detail responses. |
+
+**category**
+
+| File | What it does |
+|------|--------------|
+| `Category.java` | Database entity for a product category. |
+| `CategoryController.java` | REST endpoints to list, read, create, update and delete categories. |
+| `CategoryService.java` | Category business logic. |
+| `CategoryRepository.java` | Database access for categories. |
+| `CategoryMapper.java` | Converts between entities and request or response objects. |
+| `CategorySeeder.java` | Adds four starting categories at startup, if they are missing. |
+| `CategoryNotFoundException.java` | Thrown when a category id does not exist. |
+
+**category/dto**
+
+| File | What it does |
+|------|--------------|
+| `CreateCategoryRequest.java` | Validated input for creating a category. |
+| `UpdateCategoryRequest.java` | Validated input for updating a category. |
+| `CategoryResponse.java` | Category data returned to the client. |
+
+**product**
+
+| File | What it does |
+|------|--------------|
+| `Product.java` | Database entity for a product: name, SKU, price, stock and category. |
+| `ProductController.java` | REST endpoints for products, including full (`PUT`) and partial (`PATCH`) updates. |
+| `ProductGraphQlController.java` | GraphQL queries `products` and `product`, and the computed `inStock` field. |
+| `ProductMutationController.java` | Admin-only GraphQL mutations `createProduct` and `updateProductStock`. |
+| `ProductService.java` | Product business logic, including filtering by category, stock, price and name. |
+| `ProductRepository.java` | Database access for products, with support for dynamic filters. |
+| `ProductMapper.java` | Converts between entities and request or response objects. |
+| `ProductFilter.java` | The filter options of the GraphQL `products` query. |
+| `ProductNotFoundException.java` | Thrown when a product id does not exist. |
+| `ProductGraphQlExceptionHandler.java` | Turns errors into GraphQL error responses. |
+
+**product/dto**
+
+| File | What it does |
+|------|--------------|
+| `CreateProductRequest.java` | Validated input for creating a product through REST. |
+| `CreateProductGraphQlInput.java` | Validated input for the `createProduct` mutation. |
+| `UpdateProductRequest.java` | Validated input for replacing a product. |
+| `PatchProductRequest.java` | Input for a partial update. Only the fields sent are changed. |
+| `ProductResponse.java` | Product data returned to the client. |
+
+### main-service
+
+**Application and shared**
+
+| File | What it does |
+|------|--------------|
+| `MainServiceApplication.java` | Starts the service. |
+| `SecurityConfig.java` | Sets which paths are public, enables JWT checks and provides the BCrypt password encoder. |
+| `GlobalExceptionHandler.java` | Turns errors into Problem Detail responses, including out of stock and catalogue unavailable. |
+| `WelcomeController.java` | Simple `/` and `/welcome` endpoints. |
+
+**auth**
+
+| File | What it does |
+|------|--------------|
+| `AuthController.java` | Registration and login endpoints. |
+| `JwtService.java` | Creates and verifies signed JWTs. |
+| `JwtAuthFilter.java` | Reads the Bearer token on each request and identifies the user. |
+| `CustomUserDetailsService.java` | Loads a user from the database for Spring Security. |
+| `AdminSeeder.java` | Creates the administrator account at startup, if it is missing. |
+| `RegisterRequest.java` | Validated input for registration. |
+| `LoginRequest.java` | Validated input for login. |
+| `AuthResponse.java` | Login result: token, token type, username and role. |
+| `UserResponse.java` | Registered user data, without the password. |
+
+**user**
+
+| File | What it does |
+|------|--------------|
+| `User.java` | Database entity for a user account. |
+| `Role.java` | The roles `USER` and `ADMIN`. |
+| `UserRepository.java` | Database access for users. |
+
+**catalogue**
+
+| File | What it does |
+|------|--------------|
+| `ProductCatalogue.java` | Interface the order logic uses to look up a product, so tests can replace the real service. |
+| `CatalogueClient.java` | Implements that interface with a GraphQL call to the product service. |
+| `CatalogueClientConfig.java` | Sets up the GraphQL client and the product service address. |
+| `ProductNotFoundException.java` | The catalogue has no product with that id. |
+| `OutOfStockException.java` | The product cannot be ordered because it has no stock. |
+| `CatalogueUnavailableException.java` | The product service could not be reached. |
+
+**order**
+
+| File | What it does |
+|------|--------------|
+| `Order.java` | Database entity for an order: owner, status, creation time and lines. |
+| `OrderLine.java` | One ordered product, with a snapshot of its name and price. |
+| `OrderStatus.java` | `PENDING`, `PAID`, `SHIPPED`, `CANCELLED`. |
+| `OrderController.java` | REST endpoints to create, list and read your own orders. |
+| `OrderGraphQlController.java` | The GraphQL `myOrders` query. |
+| `OrderService.java` | Order rules: checks each product, takes the price from the catalogue and keeps orders private to their owner. |
+| `OrderRepository.java` | Database access, including filtering by status and date. |
+
+**order/dto**
+
+| File | What it does |
+|------|--------------|
+| `CreateOrderRequest.java` | Input for a new order: a non-empty list of lines. |
+| `OrderLineRequest.java` | Product id and quantity. |
+| `OrderResponse.java` | Order data returned to the client. |
+| `OrderLineResponse.java` | One line of that response. |
+
+### Tests
+
+**product-service**
+
+| File | What it does |
+|------|--------------|
+| `ApiIntegrationTest.java` | Shared setup for the integration tests. |
+| `ProductServiceApplicationTests.java` | Checks that the application starts. |
+| `ProductEndpointTest.java` | Product REST endpoints, access control, duplicates and invalid categories. |
+| `ProductGraphQlTest.java` | GraphQL queries, filtering, mutation access and the deprecated field. |
+
+**main-service**
+
+| File | What it does |
+|------|--------------|
+| `ApiIntegrationTest.java` | Shared setup for the integration tests. |
+| `MainServiceApplicationTests.java` | Checks that the application starts. |
+| `SmokeTest.java` | Checks that the root endpoint responds. |
+| `StubCatalogueConfig.java` | A fake product catalogue, so these tests run without the product service. |
+| `UserEndpointTest.java` | Registration and login, including failure cases. |
+| `OrderEndpointTest.java` | Creating, reading and filtering orders, ownership and validation. |
+
+## Run it locally
+
+You need Java 21 and Docker.
+
+Start PostgreSQL:
 
 ```bash
-java --version
+docker compose -f docker/docker-compose.yml up -d
 ```
 
-A separate Gradle installation is not required because the project includes the Gradle wrapper.
-
-## Running the Application
-
-Navigate to the main service directory:
+Then start each service in its own terminal, from the repository root:
 
 ```bash
-cd main-service
+./gradlew :product-service:bootRun
 ```
-
-On Ubuntu, Linux, or macOS, give the Gradle wrapper executable permission if required:
 
 ```bash
-chmod +x gradlew
+./gradlew :main-service:bootRun
 ```
-
-Start the application:
 
 ```bash
-./gradlew bootRun
+./gradlew :gateway:bootRun
 ```
 
-On Windows PowerShell, use:
+The default passwords in the configuration are for local development only.
 
-```powershell
-.\gradlew.bat bootRun
-```
+## API overview
 
-The application will be available at:
+All paths below go through the gateway at `http://localhost:8080`.
 
-```text
-http://localhost:8080
-```
+| Method | Path | Access |
+|--------|------|--------|
+| `POST` | `/api/v1/auth/register`, `/api/v1/auth/login` | Public |
+| `GET`, `POST` | `/api/v1/orders` | Logged-in user (JWT) |
+| `GET` | `/api/v1/orders/{id}` | Owner of the order |
+| `GET` | `/catalog/api/v1/products`, `/catalog/api/v1/categories` | Public |
+| `POST`, `PUT`, `PATCH`, `DELETE` | `/catalog/api/v1/products`, `/catalog/api/v1/categories` | Catalogue admin (HTTP Basic) |
+| `POST` | `/catalog/graphql` | Queries public, mutations admin |
+| `POST` | `/graphql` | `myOrders`, logged-in user |
 
-To stop the application, press `Ctrl + C` in the terminal.
+Orders can be filtered with `?status=` and `?since=`.
 
-## API Endpoint
+## Tests
 
-### Welcome
-
-```http
-GET /
-```
-
-Local request URL:
-
-```text
-http://localhost:8080/
-```
-
-Example response:
-
-```text
-Welcome to the Absurd Webshop — where the unicorn meat is canned fresh daily.
-```
-
-A successful request returns:
-
-```text
-200 OK
-```
-
-## API Testing
-
-The `bruno/` directory contains the Bruno collection used to test the API.
-
-To test the welcome endpoint:
-
-1. Start `main-service`.
-2. Open the collection in Bruno.
-3. Select the `Welcome` request.
-4. Send the request.
-5. Confirm that the response status is `200 OK`.
-
-## Lesson 12: Running on the Cloud (EC2 + RDS)
-
-The three services (`gateway` on 8080, `product-service` on 8081, `main-service` on 8082) run on one EC2 instance. Their data lives in one Amazon RDS PostgreSQL instance with two databases: `productdb` (product-service) and `maindb` (main-service). Compute can be replaced at any time; the data survives restarts because it is in RDS, not in the app.
-
-### Configuration comes from the environment
-
-The datasource and secrets are not hardcoded. Each property reads an environment variable and falls back to a local-development default (the docker Postgres in `docker/`):
-
-| Variable | Used by | Purpose |
-|----------|---------|---------|
-| `SPRING_DATASOURCE_URL` / `_USERNAME` / `_PASSWORD` | product-service, main-service | database connection |
-| `CATALOGUE_GRAPHQL_URL` | main-service | internal address of the product service |
-| `JWT_SECRET` | main-service | JWT signing key |
-| `SEED_ADMIN_PASSWORD` | main-service | seeded admin password |
-| `CATALOGUE_ADMIN_PASSWORD` | product-service | catalogue admin password |
-
-No real password is committed. The defaults only work against the local docker database.
-
-### Network boundaries
-
-- EC2 security group: port 22 from my IP, port 8080 from anywhere. Ports 8081 and 8082 stay closed.
-- RDS security group: port 5432 from the EC2 security group only. RDS is not publicly accessible.
-
-### Deploy
+The tests need the PostgreSQL container running.
 
 ```bash
-# on the EC2 box, from the repo root
-./gradlew :gateway:bootJar :product-service:bootJar :main-service:bootJar
-
-export RDS_ENDPOINT=<endpoint>.rds.amazonaws.com
-export DB_PASSWORD='<rds master password>'
-export JWT_SECRET='<random string, at least 32 characters>'
-export SEED_ADMIN_PASSWORD='<main-service admin password>'
-export CATALOGUE_ADMIN_PASSWORD='<product-service admin password>'
-./start.sh
+./gradlew test
 ```
 
-Create the two databases once from the box: `CREATE DATABASE productdb;` and `CREATE DATABASE maindb;`.
+## Deployment
 
-### Health checks
+The services have been set up to run on an AWS EC2 instance with an Amazon RDS PostgreSQL database. Only the gateway port is meant to be public. [`start.sh`](start.sh) lists the required environment variables and starts all three services.
 
-On the box, `curl -s localhost:8081/actuator/health` (product), `localhost:8082/actuator/health` (main) and `localhost:8080/actuator/health` (gateway). Product and main include a database check. The gateway health is also reachable from outside on port 8080.
+To build a container image for one service:
 
-### Bruno
+```bash
+./gradlew clean bootJar
+```
 
-Use the `cloud` environment in `bruno/sbsd-web-shop-ubuntu/environments/`: replace `REPLACE-WITH-EC2-PUBLIC-DNS` with the instance's public DNS (it changes each time the lab starts). Requests through the gateway on 8080 should pass; direct requests to 8081 should fail from outside.
+```bash
+docker build --build-arg SERVICE=gateway -t webshop-gateway .
+```
 
-## Next Steps
+The gateway and main service currently expect the other services on `localhost`, so running the whole system as separate containers needs further configuration.
 
-The project will be developed incrementally according to the course instructions. Upcoming work includes:
+## Current limitations
 
-- A GraphQL API for the product catalogue
-- Splitting products into their own service with its own database
-- Adding an API gateway in front of both services
-- Implementing resilience patterns
+- Placing an order checks that a product is in stock, but does not reduce the stock or compare it with the ordered quantity.
+- New orders are `PENDING`, and there is no endpoint yet to change the status.
+- There are no timeouts, retries or circuit breaker for calls between services.
+- The two services have separate logins (JWT and HTTP Basic).
+- There is no Docker Compose setup for the whole system.
